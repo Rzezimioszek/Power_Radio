@@ -1,6 +1,6 @@
 # Publikacja w Sklepie Google Play — krok po kroku
 
-Power Radio **1.0.0** (versionCode 100), identyfikator **`io.github.rzezimioszek.powerradio`**
+Power Radio **1.0.0** (versionCode 100), identyfikator **`io.github.rzezimioszek.power_radio`**
 (nie można go zmienić po pierwszej publikacji).
 
 ## Co jest gotowe
@@ -44,7 +44,7 @@ Potrzebne do dwóch rzeczy: strony z polityką (GitHub Pages) i zdalnej listy st
    git add -A
    git commit -m "Power Radio 1.0.0"
    git branch -M main
-   git remote add origin https://github.com/Rzezimioszek/Power_Radio.git
+   git remote add origin git@github.com:Rzezimioszek/Power_Radio.git
    git push -u origin main
    ```
 

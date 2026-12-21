@@ -40,7 +40,7 @@ android {
 
     defaultConfig {
         // Identyfikator w Sklepie Play — po pierwszej publikacji nie można go zmienić.
-        applicationId = "io.github.rzezimioszek.powerradio"
+        applicationId = "io.github.rzezimioszek.power_radio"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         // Kolejne wydania: zwiększaj versionCode (Sklep Play przyjmuje tylko większy niż poprzedni).

@@ -22,7 +22,7 @@ Polskie radio internetowe na Androida: telefon, Google TV i Android Auto. Plan i
   telefon — wyłączone.
 - **Wygaszacz ekranu** (`AmbientDreamService`) — ten sam widok co AOD jako systemowy wygaszacz „Power Radio – zegar i stacja”.
   Na Google TV, jeśli ustawienia nie pokazują wygaszaczy innych aplikacji:
-  `adb shell settings put secure screensaver_components io.github.rzezimioszek.powerradio/.screen.AmbientDreamService`.
+  `adb shell settings put secure screensaver_components io.github.rzezimioszek.power_radio/io.github.rzezimioszek.powerradio.screen.AmbientDreamService`.
 
 Klawisze multimediów i głośności działają w każdym trybie; kanał ± na pilocie przełącza stacje.
 
