@@ -1,0 +1,31 @@
+name: Sprawdzanie strumieni
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # codziennie rano
+  workflow_dispatch:
+  push:
+    paths:
+      - stations/**
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sprawdź strumienie
+        id: check
+        shell: bash # z pipefail — błąd skryptu nie zginie w `tee`
+        run: python3 stations/check_streams.py | tee report.txt
+      - name: Zgłoś problem
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Niedziałające strumienie $(date +%F)" --body-file report.txt --label stations || gh issue create --title "Niedziałające strumienie $(date +%F)" --body-file report.txt

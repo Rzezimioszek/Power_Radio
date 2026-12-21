@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "updated": "2026-12-19",
+  "stations": [
+    {
+      "id": "radio357",
+      "name": "Radio 357",
+      "group": "Niezależne",
+      "genres": ["rock", "talk"],
+      "homepage": "https://radio357.pl",
+      "logo": "https://radio357.pl/wp-content/uploads/2022/04/c5399c0d-1b8e-43d5-b23b-e5cef1857856.png",
+      "streams": [
+        { "url": "https://stream.radio357.pl/", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://n-11-21.dcs.redcdn.pl/sc/o2/radio357/live/radio357_pr.livx?preroll=0", "codec": "AAC", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "nowyswiat",
+      "name": "Radio Nowy Świat",
+      "group": "Niezależne",
+      "genres": ["rock", "talk"],
+      "homepage": "https://nowyswiat.online",
+      "logo": "https://nowyswiat.online/assets/favicons/android-icon-192x192.png",
+      "streams": [
+        { "url": "https://stream.nowyswiat.online/aac", "codec": "AAC" },
+        { "url": "https://stream.nowyswiat.online/mp3", "codec": "MP3" }
+      ]
+    },
+    {
+      "id": "rmffm",
+      "name": "RMF FM",
+      "group": "Grupa RMF",
+      "genres": ["pop"],
+      "homepage": "https://www.rmf.fm",
+      "logo": "https://www.rmf.fm/assets/images/favicon/apple-icon-120x120.png",
+      "streams": [
+        { "url": "https://rs6-krk2.rmfstream.pl/rmf_fm", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-warszawa",
+      "name": "Radio Eska",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Warszawa",
+      "homepage": "https://www.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2380-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2380-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "radiozet",
+      "name": "Radio ZET",
+      "group": "Eurozet",
+      "genres": ["pop"],
+      "homepage": "https://www.radiozet.pl",
+      "logo": "https://gfx-player.radiozet.pl/design/player_radiozet/images/favicon/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/audio.livx?audio=5", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "antyradio",
+      "name": "Antyradio",
+      "group": "Eurozet",
+      "genres": ["rock"],
+      "homepage": "https://www.antyradio.pl",
+      "logo": "https://gfx.antyradio.pl/design/antyradio/src/images/favicon/favicon_180x180.png",
+      "streams": [
+        { "url": "https://r.dcs.redcdn.pl/sc/o2/Eurozet/live/antyradio.livx", "codec": "AAC", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "pr3",
+      "name": "Polskie Radio Trójka",
+      "group": "Polskie Radio",
+      "genres": ["rock", "talk"],
+      "homepage": "https://trojka.polskieradio.pl",
+      "streams": [
+        { "url": "https://stream13.polskieradio.pl/pr3/pr3.sdp/playlist.m3u8", "codec": "AAC", "format": "hls" }
+      ]
+    },
+    {
+      "id": "tokfm",
+      "name": "TOK FM",
+      "group": "Agora",
+      "genres": ["news", "talk"],
+      "homepage": "https://www.tokfm.pl",
+      "logo": "https://gfx.tokfm.pl/design/tokfm/images/favicon/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://radiostream.pl/tuba10-1.aac", "codec": "AAC+", "bitrate": 64 },
+        { "url": "https://radiostream.pl/tuba10-2.mp3", "codec": "MP3", "bitrate": 64 }
+      ]
+    }
+  ]
+}

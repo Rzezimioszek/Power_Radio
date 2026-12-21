@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Około połowy polskich stacji w katalogu Radio Browser nadaje wyłącznie po HTTP, więc ruch
+    nieszyfrowany jest dozwolony. Dotyczy to w praktyce tylko strumieni audio: zapytania
+    aplikacji (Radio Browser, lista stacji) idą po HTTPS, a lista kuratorowana zawiera tylko HTTPS.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config tools:ignore="InsecureBaseConfiguration" cleartextTrafficPermitted="true" />
+</network-security-config>
