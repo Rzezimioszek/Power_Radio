@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "updated": "2026-12-29",
+  "version": 4,
+  "updated": "2026-12-30",
   "stations": [
     {
       "id": "radio357",
@@ -173,6 +173,19 @@
       ]
     },
     {
+      "id": "eska-lodz",
+      "name": "Radio Eska Łódź",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Łódź",
+      "homepage": "https://lodz.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2100-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2100-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
       "id": "eska-opole",
       "name": "Radio Eska Opole",
       "group": "Time S.A.",
@@ -316,6 +329,19 @@
       ]
     },
     {
+      "id": "eska-trojmiasto",
+      "name": "Radio Eska Trójmiasto",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Trójmiasto",
+      "homepage": "https://trojmiasto.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2170-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2170-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
       "id": "eska-wroclaw",
       "name": "Radio Eska Wrocław",
       "group": "Time S.A.",
@@ -339,6 +365,63 @@
       "streams": [
         { "url": "https://waw.ic.smcdn.pl/2230-1.mp3", "codec": "MP3", "bitrate": 128 },
         { "url": "https://ic1.smcdn.pl/2230-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska2-lodz",
+      "name": "Eska2 Łódź",
+      "group": "Time S.A.",
+      "genres": ["pop"],
+      "city": "Łódź",
+      "homepage": "https://dwa.eska.pl",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/1100-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/1100-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "radio-szczecin-extra",
+      "name": "Radio Szczecin Extra",
+      "group": "Polskie Radio",
+      "genres": ["pop"],
+      "city": "Szczecin",
+      "homepage": "https://radioszczecinextra.pl",
+      "logo": "https://radioszczecin.pl/assets/favicon/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://stream3.nadaje.com:8201/szczecinfm", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "red7",
+      "name": "Radio Red7",
+      "group": "Niezależne",
+      "genres": ["dance"],
+      "homepage": "https://red7.pl",
+      "logo": "https://red7.pl/img/R7.webp",
+      "streams": [
+        { "url": "https://s.red7.pl/stream256", "codec": "MP3", "bitrate": 256 }
+      ]
+    },
+    {
+      "id": "radio-manhattan",
+      "name": "Radio Manhattan",
+      "group": "Niezależne",
+      "genres": ["pop"],
+      "homepage": "https://radiomanhattan.wixsite.com/radio",
+      "streams": [
+        { "url": "https://s1.slotex.pl:7780/stream", "codec": "AAC", "bitrate": 104 }
+      ]
+    },
+    {
+      "id": "zak-lodz",
+      "name": "Studenckie Radio Żak",
+      "group": "Niezależne",
+      "genres": ["alternative"],
+      "city": "Łódź",
+      "homepage": "https://www.zak.lodz.pl",
+      "logo": "https://www.zak.lodz.pl/public/layout_2014/src_images/logo_zak_updated.png",
+      "streams": [
+        { "url": "https://www.zak.lodz.pl/stream/sr_zak.ogg", "codec": "OGG", "bitrate": 128 }
       ]
     }
   ]
