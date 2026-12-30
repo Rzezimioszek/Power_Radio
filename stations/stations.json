@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updated": "2026-12-30",
   "stations": [
     {
@@ -422,6 +422,18 @@
       "logo": "https://www.zak.lodz.pl/public/layout_2014/src_images/logo_zak_updated.png",
       "streams": [
         { "url": "https://www.zak.lodz.pl/stream/sr_zak.ogg", "codec": "OGG", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "life4club",
+      "name": "Radio Life4Club",
+      "group": "Niezależne",
+      "genres": ["dance"],
+      "homepage": "https://life4club.pl",
+      "logo": "https://life4club.pl/wp-content/uploads/2025/08/cropped-l4c-favicon-270x270.png",
+      "streams": [
+        { "url": "https://life4club.online/listen/live/l4c.mp3", "codec": "MP3", "bitrate": 256 },
+        { "url": "https://life4club.online/listen/live/l4c.aac", "codec": "MP3", "bitrate": 128 }
       ]
     }
   ]
