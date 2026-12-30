@@ -5,6 +5,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import io.github.rzezimioszek.powerradio.core.data.StationCatalogParser
 import io.github.rzezimioszek.powerradio.core.data.StationText
+import io.github.rzezimioszek.powerradio.core.model.Countries
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.model.StationSource
 import io.github.rzezimioszek.powerradio.core.model.Stream
@@ -26,6 +27,8 @@ data class StationEntity(
     val logo: String?,
     val streams: String, // JSON
     val searchKey: String,
+    /** Kod kraju stacji zagranicznej; null = Polska. */
+    val country: String? = null,
 )
 
 @Entity(tableName = "favorites")
@@ -55,7 +58,8 @@ internal fun Station.toEntity(position: Int) = StationEntity(
     homepage = homepage,
     logo = logo,
     streams = json.encodeToString(streamList, streams),
-    searchKey = StationText.searchKey(name, city, group, genres.joinToString(" ")),
+    searchKey = StationText.searchKey(name, city, group, genres.joinToString(" "), country?.let(Countries::name)),
+    country = country,
 )
 
 internal fun StationEntity.toStation() = Station(
@@ -68,4 +72,5 @@ internal fun StationEntity.toStation() = Station(
     logo = logo,
     streams = json.decodeFromString(streamList, streams),
     source = source,
+    country = country,
 )

@@ -11,8 +11,17 @@ interface StationRepository {
     /** Lista kuratorowana w kolejności z `stations.json`. */
     val curated: Flow<List<Station>>
 
-    /** Polskie stacje z Radio Browser (bez duplikatów listy kuratorowanej), wg popularności. */
+    /**
+     * Stacje z Radio Browser z wybranych krajów (bez duplikatów listy kuratorowanej): najpierw polskie,
+     * potem kolejne kraje, w każdym wg popularności.
+     */
     val discover: Flow<List<Station>>
+
+    /** Kody krajów w [discover]; Polska jest zawsze i zawsze pierwsza. */
+    val countries: Flow<List<String>>
+
+    /** Zapisuje wybór krajów. Stacje dociąga (i usuwa zbędne) dopiero [refresh]. */
+    suspend fun setCountries(codes: Collection<String>)
 
     /** Ulubione w kolejności dodania. */
     val favorites: Flow<List<Station>>

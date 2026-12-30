@@ -108,8 +108,12 @@ class PlaybackConnection @Inject constructor(
             c.ensurePlaying()
             return
         }
-        val stations = queue.ifEmpty { listOf(station) }
-        val index = stations.indexOfFirst { it.id == station.id }.takeIf { it >= 0 } ?: return
+        val full = queue.ifEmpty { listOf(station) }
+        val position = full.indexOfFirst { it.id == station.id }.takeIf { it >= 0 } ?: return
+        // Katalog kilku krajów to tysiące stacji; do przełączania wystarczy okolica wybranej.
+        val from = (position - QUEUE_RADIUS).coerceAtLeast(0)
+        val stations = full.subList(from, (position + QUEUE_RADIUS + 1).coerceAtMost(full.size))
+        val index = position - from
         val playlistMatches = c.mediaItemCount == stations.size &&
             stations.indices.all { c.getMediaItemAt(it).mediaId == stations[it].id }
         if (playlistMatches) {
@@ -179,5 +183,6 @@ class PlaybackConnection @Inject constructor(
 
     private companion object {
         const val TAG = "PlaybackConnection"
+        const val QUEUE_RADIUS = 100
     }
 }

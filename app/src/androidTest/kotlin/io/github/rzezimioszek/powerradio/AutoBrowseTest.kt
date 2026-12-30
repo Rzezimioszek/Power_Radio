@@ -81,6 +81,12 @@ class AutoBrowseTest {
         val genres = children("genres")
         log("genres", genres)
         assertTrue(genres.isNotEmpty())
+        // Foldery krajów są tylko, gdy w „Odkrywaj” wybrano zagraniczne.
+        genres.filter { it.mediaId!!.startsWith("country/") }.forEach { country ->
+            val stations = children(country.mediaId!!)
+            log(country.mediaId!!, stations.take(3))
+            assertTrue(stations.isNotEmpty())
+        }
         val rock = children(genres.first { it.description.title == "Rock" }.mediaId!!)
         log("genre/rock", rock)
         assertTrue(rock.any { it.mediaId!!.endsWith("|radio357") })

@@ -1,13 +1,13 @@
 # Polityka prywatności — Power Radio
 
-Obowiązuje od: 19 grudnia 2026 r.
+Obowiązuje od: 29 grudnia 2026 r.
 
 Aplikację Power Radio (dalej „aplikacja”) udostępnia Rzezimioszek
 (dalej „wydawca”). Kontakt: lukasz.swiatek1996@gmail.com.
 
 ## Dane zapisywane w aplikacji
 
-**Ulubione stacje, historia słuchania i ustawienia** (np. tryb ekranu) są zapisywane wyłącznie
+**Ulubione stacje, historia słuchania i ustawienia** (np. tryb ekranu, wybrane kraje) są zapisywane wyłącznie
 w pamięci urządzenia. Wydawca ich nie otrzymuje. Opuszczają urządzenie tylko wtedy, gdy włączona
 jest systemowa kopia zapasowa Androida (Google) — na zasadach ustawionych przez użytkownika w systemie.
 Dane usuwa się przez wyczyszczenie danych aplikacji lub jej odinstalowanie.
@@ -24,7 +24,8 @@ użytkownika ani urządzenia.
 
 - **Serwery nadawców radiowych** — odtwarzanie wybranej stacji pobiera jej strumień audio
   bezpośrednio z serwera nadawcy. Przetwarzanie danych przez nadawcę reguluje jego własna polityka prywatności.
-- **Katalog radio-browser.info** — pobieranie listy polskich stacji i wyszukiwanie. Po włączeniu
+- **Katalog radio-browser.info** — pobieranie listy stacji z Polski i z krajów wybranych
+  przez użytkownika (serwer otrzymuje kod kraju). Po włączeniu
   stacji z tego katalogu aplikacja zgłasza do niego identyfikator stacji (licznik popularności),
   bez danych o użytkowniku.
 - **Lista polecanych stacji** — co kilka godzin aplikacja pobiera aktualną listę stacji

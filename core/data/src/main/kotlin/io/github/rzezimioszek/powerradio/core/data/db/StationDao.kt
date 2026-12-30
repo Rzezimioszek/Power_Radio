@@ -30,7 +30,7 @@ interface StationDao {
         """
         SELECT * FROM stations
         WHERE searchKey LIKE '%' || :key || '%'
-        ORDER BY source, position
+        ORDER BY source, position < 0, position
         LIMIT :limit
         """,
     )
@@ -41,6 +41,14 @@ interface StationDao {
 
     @Query("SELECT COUNT(*) FROM stations WHERE source = :source")
     suspend fun count(source: StationSource): Int
+
+    /** Liczba stacji kraju w aktualnym katalogu; [country] null = Polska. */
+    @Query("SELECT COUNT(*) FROM stations WHERE source = :source AND country IS :country AND position >= 0")
+    suspend fun countInCountry(source: StationSource, country: String?): Int
+
+    /** Kraje obecne w aktualnym katalogu (bez Polski, która ma null). */
+    @Query("SELECT DISTINCT country FROM stations WHERE source = :source AND country IS NOT NULL AND position >= 0")
+    suspend fun foreignCountries(source: StationSource): List<String>
 
     @Query("SELECT * FROM stations WHERE source = :source AND position >= 0 ORDER BY position")
     suspend fun getBySource(source: StationSource): List<StationEntity>
@@ -59,6 +67,26 @@ interface StationDao {
         detach(source)
         upsert(stations)
     }
+
+    /** Jak [replaceSource], ale tylko w obrębie jednego kraju; pusta lista usuwa kraj z katalogu. */
+    @Transaction
+    suspend fun replaceCountry(source: StationSource, country: String?, stations: List<StationEntity>) {
+        deleteUnreferencedInCountry(source, country)
+        detachCountry(source, country)
+        upsert(stations)
+    }
+
+    @Query("UPDATE stations SET position = -1 WHERE source = :source AND country IS :country")
+    suspend fun detachCountry(source: StationSource, country: String?)
+
+    @Query(
+        """
+        DELETE FROM stations WHERE source = :source AND country IS :country
+        AND id NOT IN (SELECT stationId FROM favorites)
+        AND id NOT IN (SELECT stationId FROM recents)
+        """,
+    )
+    suspend fun deleteUnreferencedInCountry(source: StationSource, country: String?)
 
     @Query("UPDATE stations SET position = -1 WHERE source = :source")
     suspend fun detach(source: StationSource)

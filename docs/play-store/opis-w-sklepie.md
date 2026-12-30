@@ -20,8 +20,9 @@ Polskie stacje radiowe na telefonie, Google TV i w Android Auto. Tryb nocny AOD.
 Power Radio to proste radio internetowe z polskimi stacjami: wybierasz stację, słuchasz. Bez kont, bez reklam, bez zbierania danych.
 
 STACJE
-• Polecane — sprawdzona lista najpopularniejszych stacji ogólnopolskich
-• Odkrywaj — kilka tysięcy polskich stacji z otwartego katalogu radio-browser.info, z filtrem gatunków
+• Polecane — sprawdzona lista stacji ogólnopolskich i regionalnych
+• Odkrywaj — około tysiąca polskich stacji z otwartego katalogu radio-browser.info, z filtrem gatunków
+• Stacje zagraniczne — dodaj wybrane kraje, np. Niemcy, Wielką Brytanię, Norwegię czy USA
 • Ulubione i ostatnio słuchane
 • Wyszukiwanie po nazwie, mieście i gatunku
 • „Teraz gra” — tytuł utworu lub audycji, jeśli stacja go podaje
@@ -45,15 +46,17 @@ GOOGLE TV
 • Kanał +/− przełącza stacje, czarny ekran do słuchania bez obrazu
 
 ANDROID AUTO
-• Ulubione, Polecane, Ostatnie i Gatunki na ekranie samochodu
+• Ulubione, Polecane, Ostatnie, kraje i gatunki na ekranie samochodu
 • Wyszukiwanie i polecenia głosowe („włącz Trójkę w Power Radio”)
 • Serce i wyłącznik czasowy obok sterowania
 
 Power Radio nie jest powiązane z żadnym nadawcą. Nazwy i logotypy stacji należą do ich właścicieli; aplikacja odtwarza publicznie udostępnione strumienie internetowe nadawców.
 ```
 
-**Co nowego** (wersja 1.0.0, maks. 500 znaków):
+**Co nowego** (wersja 1.1.0, maks. 500 znaków):
 
 ```
-Pierwsze wydanie: polskie stacje radiowe na telefonie, Google TV i w Android Auto, tryb AOD, wyłącznik czasowy i wygaszacz ekranu.
+• Stacje zagraniczne: w zakładce Odkrywaj dodaj kraje, których radia chcesz słuchać (45 do wyboru)
+• Regionalne stacje Radia Eska w Polecanych, m.in. Kraków, Wrocław, Poznań, Lublin, Rzeszów i Szczecin
+• Wybrane kraje także w Android Auto i na Google TV
 ```

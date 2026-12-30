@@ -2,6 +2,7 @@ package io.github.rzezimioszek.powerradio.core.data.remote
 
 import android.util.Log
 import io.github.rzezimioszek.powerradio.core.data.StationCatalogParser
+import io.github.rzezimioszek.powerradio.core.model.Countries
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.model.StationSource
 import io.github.rzezimioszek.powerradio.core.model.Stream
@@ -22,10 +23,11 @@ class RadioBrowserClient @Inject constructor(private val http: HttpJson) {
 
     private var servers: List<String>? = null
 
-    suspend fun polishStations(limit: Int = 1000): List<Station> {
-        val path = "/json/stations/bycountrycodeexact/PL?hidebroken=true&order=clickcount&reverse=true&limit=$limit"
+    /** Najpopularniejsze działające stacje z kraju o kodzie ISO [country]. */
+    suspend fun stations(country: String, limit: Int = 1000): List<Station> {
+        val path = "/json/stations/bycountrycodeexact/$country?hidebroken=true&order=clickcount&reverse=true&limit=$limit"
         val body = withServer { http.get("https://$it$path").body } ?: return emptyList()
-        return json.decodeFromString<List<RbStation>>(body).mapNotNull { it.toStation() }
+        return json.decodeFromString<List<RbStation>>(body).mapNotNull { it.toStation(country) }
     }
 
     /** Zwiększa licznik popularności stacji w katalogu (dobra praktyka wobec projektu). */
@@ -77,13 +79,13 @@ class RadioBrowserClient @Inject constructor(private val http: HttpJson) {
         val bitrate: Int = 0,
         val hls: Int = 0,
     ) {
-        fun toStation(): Station? {
+        fun toStation(country: String): Station? {
             val cleanName = name.trim().replace(Regex("\\s+"), " ")
             if (cleanName.isEmpty() || !(url.startsWith("http://") || url.startsWith("https://"))) return null
             return Station(
                 id = StationCatalogParser.RADIO_BROWSER_PREFIX + uuid,
                 name = cleanName,
-                genres = tags.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() && it !in NonGenreTags }.take(3),
+                genres = tags.split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() && it !in NonGenreTags && it != state.trim().lowercase() }.take(3),
                 city = state.trim().ifEmpty { null },
                 homepage = homepage.trim().ifEmpty { null },
                 logo = favicon.trim().takeIf { it.startsWith("https://") },
@@ -96,6 +98,7 @@ class RadioBrowserClient @Inject constructor(private val http: HttpJson) {
                     ),
                 ),
                 source = StationSource.RadioBrowser,
+                country = country.takeIf { it != Countries.POLAND },
             )
         }
     }
@@ -110,5 +113,8 @@ class RadioBrowserClient @Inject constructor(private val http: HttpJson) {
 /** Tagi Radio Browser, które nie są gatunkiem (kraj, region, ogólniki) — nie pokazujemy ich. */
 private val NonGenreTags = setOf(
     "poland", "polish", "polska", "pl", "central-europe", "europe", "eastern europe",
+    "germany", "german", "deutschland", "deutsch", "uk", "united kingdom", "england", "usa", "united states", "ireland",
+    "netherlands", "dutch", "nederland", "nederlands", "norway", "norge", "france", "french", "italy", "italia", "italian",
+    "spain", "españa", "spanish", "english", "local radio", "free", "internet", "24/7", "general",
     "music", "misc", "radio", "fm", "internet radio", "polskieradio",
 )

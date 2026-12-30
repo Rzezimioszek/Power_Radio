@@ -54,6 +54,16 @@ object Genres {
         "variety" to "Różne",
         "community" to "Społeczne",
         "student" to "Studenckie",
+        "1960s" to "Lata 60.",
+        "60s" to "Lata 60.",
+        "1970s" to "Lata 70.",
+        "70s" to "Lata 70.",
+        "1980s" to "Lata 80.",
+        "80s" to "Lata 80.",
+        "1990s" to "Lata 90.",
+        "90s" to "Lata 90.",
+        "2000s" to "Lata 2000.",
+        "2010s" to "Lata 2010.",
     )
 
     private val polish = Locale.forLanguageTag("pl")

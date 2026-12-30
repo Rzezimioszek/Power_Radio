@@ -29,7 +29,8 @@ Klawisze multimediów i głośności działają w każdym trybie; kanał ± na p
 ## Android Auto
 
 Auto rysuje własny interfejs z drzewa przeglądania serwisu (`StationLibrary`):
-**Ulubione**, **Polecane**, **Ostatnie** (siatki logotypów) i **Gatunki** (stacje kuratorowane i z Radio Browser).
+**Ulubione**, **Polecane**, **Ostatnie** (siatki logotypów) i **Gatunki** (stacje kuratorowane i z Radio Browser; po dodaniu
+zagranicznych krajów folder nazywa się **Kraje i gatunki**).
 Działa wyszukiwanie i polecenia głosowe („włącz Trójkę w Power Radio” — pierwsze trafienie wyszukiwania;
 samo „włącz Power Radio” — ostatnia stacja). Wybranie stacji z folderu ustawia cały folder jako kolejkę,
 więc przyciski na kierownicy przełączają w jego obrębie. Obok sterowania: serce i wyłącznik czasowy.
@@ -67,7 +68,7 @@ Wydanie do Sklepu Play (podpisany AAB): [docs/play-store/README.md](docs/play-st
 - **Polecane** — lista kuratorowana [`stations/stations.json`](stations/stations.json). Ten sam plik jest
   wbudowany w aplikację (kopia offline) i — po ustawieniu `powerradio.stationsUrl` w `gradle.properties`
   na jego adres raw — pobierany zdalnie co 6 h (z ETag). Aplikacja przyjmuje plik tylko z wyższym `version`.
-- **Odkrywaj** — polskie stacje z [radio-browser.info](https://www.radio-browser.info), odświeżane raz na dobę,
+- **Odkrywaj** — polskie stacje (i z krajów dodanych przyciskiem „Kraje…”, do 1000 na kraj) z [radio-browser.info](https://www.radio-browser.info), odświeżane raz na dobę,
   bez duplikatów listy kuratorowanej.
 
 ### Dodawanie stacji do listy kuratorowanej

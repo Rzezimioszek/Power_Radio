@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -60,8 +61,10 @@ import androidx.compose.ui.unit.dp
 import io.github.rzezimioszek.powerradio.DiscoverStatus
 import io.github.rzezimioszek.powerradio.RadioUiState
 import io.github.rzezimioszek.powerradio.StationTab
+import io.github.rzezimioszek.powerradio.core.model.Countries
 import io.github.rzezimioszek.powerradio.core.model.Genres
 import io.github.rzezimioszek.powerradio.core.model.Station
+import io.github.rzezimioszek.powerradio.core.model.details
 import io.github.rzezimioszek.powerradio.core.ui.FavoriteButton
 import io.github.rzezimioszek.powerradio.core.ui.NowPlaying
 import io.github.rzezimioszek.powerradio.core.ui.NowPlayingPane
@@ -78,6 +81,10 @@ interface BrowseActions {
     fun selectTab(newTab: StationTab)
     /** null = wszystkie gatunki. */
     fun selectGenre(newGenre: String?)
+    /** null = wszystkie wybrane kraje. */
+    fun selectCountry(newCountry: String?)
+    /** Kraje, z których katalog „Odkrywaj” pobiera stacje. */
+    fun setCountries(codes: Set<String>)
     fun openSearch()
     fun setQuery(text: String)
     fun closeSearch()
@@ -241,6 +248,7 @@ private fun BrowsePane(
                 }
             }
         }
+        if (state.showCountries) CountryChips(state, browse)
         if (state.genres.isNotEmpty()) GenreChips(state, browse)
         if (state.stations.isEmpty()) {
             EmptyState(state, browse, Modifier.fillMaxSize().padding(contentPadding))
@@ -248,6 +256,33 @@ private fun BrowsePane(
             StationList(state, actions, Modifier.fillMaxSize(), contentPadding)
         }
     }
+}
+
+/** Filtr krajów; pierwszy przycisk otwiera wybór krajów. */
+@Composable
+private fun CountryChips(state: RadioUiState, browse: BrowseActions) {
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            AssistChip(onClick = { showPicker = true }, label = { Text(if (state.countries.size > 1) "Kraje…" else "Dodaj stacje z innych krajów…") })
+        }
+        if (state.countries.size > 1) {
+            item {
+                FilterChip(selected = state.country == null, onClick = { browse.selectCountry(null) }, label = { Text("Wszystkie") })
+            }
+            items(state.countries, key = { it }) { code ->
+                FilterChip(
+                    selected = code == state.country,
+                    onClick = { browse.selectCountry(if (code == state.country) null else code) },
+                    label = { Text(Countries.name(code)) },
+                )
+            }
+        }
+    }
+    if (showPicker) CountriesDialog(state.countries, browse::setCountries, onDismiss = { showPicker = false })
 }
 
 /** Filtr gatunków nad listą — przydatny w katalogu „Odkrywaj” z setkami stacji. */
@@ -279,7 +314,7 @@ private fun StationList(
 ) {
     // Nowa lista (zmiana zakładki lub wyszukiwania) zaczyna się od góry.
     val listState = rememberLazyListState()
-    LaunchedEffect(state.tab, state.query == null, state.genre) { listState.scrollToItem(0) }
+    LaunchedEffect(state.tab, state.query == null, state.genre, state.country) { listState.scrollToItem(0) }
     LazyColumn(modifier, state = listState, contentPadding = contentPadding) {
         items(state.stations, key = { it.id }) { station ->
             StationRow(
@@ -307,8 +342,7 @@ private fun StationRow(
         leadingContent = { StationLogo(station, size = 48.dp) },
         trailingContent = { FavoriteButton(isFavorite, onToggleFavorite) },
         supportingContent = {
-            val details = listOfNotNull(station.city, Genres.labels(station.genres).joinToString(", ").ifEmpty { null })
-            if (details.isNotEmpty()) Text(details.joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            station.details()?.let { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         },
     ) {
         Text(

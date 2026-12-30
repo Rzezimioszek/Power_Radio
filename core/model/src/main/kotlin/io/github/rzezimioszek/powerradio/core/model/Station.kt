@@ -19,6 +19,8 @@ data class Station(
     val group: String? = null,
     val genres: List<String> = emptyList(),
     val city: String? = null,
+    /** Kod kraju stacji zagranicznej (np. „DE”); null = Polska. */
+    val country: String? = null,
     val homepage: String? = null,
     val logo: String? = null,
     /** Adresy w kolejności preferencji; kolejne służą jako zapas przy awarii strumienia. */

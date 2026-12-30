@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "updated": "2026-12-19",
+  "version": 3,
+  "updated": "2026-12-29",
   "stations": [
     {
       "id": "radio357",
@@ -92,6 +92,253 @@
       "streams": [
         { "url": "https://radiostream.pl/tuba10-1.aac", "codec": "AAC+", "bitrate": 64 },
         { "url": "https://radiostream.pl/tuba10-2.mp3", "codec": "MP3", "bitrate": 64 }
+      ]
+    },
+    {
+      "id": "eska-bialystok",
+      "name": "Radio Eska Białystok",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Białystok",
+      "homepage": "https://bialystok.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2020-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2020-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-braniewo",
+      "name": "Radio Eska Braniewo",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Braniewo",
+      "homepage": "https://braniewo.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2520-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2520-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-bydgoszcz",
+      "name": "Radio Eska Bydgoszcz",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Bydgoszcz",
+      "homepage": "https://bydgoszcz.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2030-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2030-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-krakow",
+      "name": "Radio Eska Kraków",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Kraków",
+      "homepage": "https://krakow.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2070-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2070-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-krasnik",
+      "name": "Radio Eska Kraśnik",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Kraśnik",
+      "homepage": "https://krasnik.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2360-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2360-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-lublin",
+      "name": "Radio Eska Lublin",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Lublin",
+      "homepage": "https://lublin.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2130-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2130-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-opole",
+      "name": "Radio Eska Opole",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Opole",
+      "homepage": "https://opole.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2120-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2120-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-ostrzeszow",
+      "name": "Radio Eska Ostrzeszów",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Ostrzeszów",
+      "homepage": "https://ostrzeszow.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2500-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2500-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-plock",
+      "name": "Radio Eska Płock",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Płock",
+      "homepage": "https://plock.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2250-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2250-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-poznan",
+      "name": "Radio Eska Poznań",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Poznań",
+      "homepage": "https://poznan.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2140-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2140-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-przemysl",
+      "name": "Radio Eska Przemyśl",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Przemyśl",
+      "homepage": "https://przemysl.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2320-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2320-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-rzeszow",
+      "name": "Radio Eska Rzeszów",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Rzeszów",
+      "homepage": "https://rzeszow.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2240-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2240-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-siedlce",
+      "name": "Radio Eska Siedlce",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Siedlce",
+      "homepage": "https://siedlce.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2060-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2060-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-starachowice",
+      "name": "Radio Eska Starachowice",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Starachowice",
+      "homepage": "https://starachowice.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2400-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2400-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-szczecin",
+      "name": "Radio Eska Szczecin",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Szczecin",
+      "homepage": "https://szczecin.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2260-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2260-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-slaskie",
+      "name": "Radio Eska Śląsk",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Katowice",
+      "homepage": "https://slaskie.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2220-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2220-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-tarnow",
+      "name": "Radio Eska Tarnów",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Tarnów",
+      "homepage": "https://tarnow.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2160-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2160-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-wroclaw",
+      "name": "Radio Eska Wrocław",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Wrocław",
+      "homepage": "https://wroclaw.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2180-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2180-1.mp3", "codec": "MP3", "bitrate": 128 }
+      ]
+    },
+    {
+      "id": "eska-zamosc",
+      "name": "Radio Eska Zamość",
+      "group": "Time S.A.",
+      "genres": ["pop", "dance"],
+      "city": "Zamość",
+      "homepage": "https://zamosc.eska.pl",
+      "logo": "https://www.eska.pl/apple-touch-icon.png",
+      "streams": [
+        { "url": "https://waw.ic.smcdn.pl/2230-1.mp3", "codec": "MP3", "bitrate": 128 },
+        { "url": "https://ic1.smcdn.pl/2230-1.mp3", "codec": "MP3", "bitrate": 128 }
       ]
     }
   ]

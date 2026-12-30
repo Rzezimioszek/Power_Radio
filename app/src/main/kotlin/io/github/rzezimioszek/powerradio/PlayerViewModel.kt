@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.rzezimioszek.powerradio.core.data.StationRepository
+import io.github.rzezimioszek.powerradio.core.model.Countries
 import io.github.rzezimioszek.powerradio.core.model.Genres
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.ui.NowPlaying
@@ -12,6 +13,7 @@ import io.github.rzezimioszek.powerradio.playback.PlaybackConnection
 import io.github.rzezimioszek.powerradio.screen.ScreenSettings
 import io.github.rzezimioszek.powerradio.screen.ScreenSettingsRepository
 import io.github.rzezimioszek.powerradio.ui.BrowseActions
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -52,7 +55,14 @@ data class RadioUiState(
     /** Najczęstsze gatunki bieżącej listy (tylko w dużym katalogu „Odkrywaj”). */
     val genres: List<String> = emptyList(),
     val genre: String? = null,
-)
+    /** Kraje katalogu „Odkrywaj” (Polska zawsze pierwsza). */
+    val countries: List<String> = listOf(Countries.POLAND),
+    /** Filtr kraju w „Odkrywaj”; null = wszystkie wybrane. */
+    val country: String? = null,
+) {
+    /** Pasek krajów pokazujemy tylko w katalogu „Odkrywaj”. */
+    val showCountries: Boolean get() = isLoaded && tab == StationTab.Discover && query == null
+}
 
 /**
  * Stan ekranu przeglądania. Odtwarzanie obsługuje [PlaybackConnection] (wspólne z trybem AOD
@@ -70,6 +80,7 @@ class PlayerViewModel @Inject constructor(
     private val query = MutableStateFlow<String?>(null)
     private val discoverStatus = MutableStateFlow(DiscoverStatus.Idle)
     private val genre = MutableStateFlow<String?>(null)
+    private val country = MutableStateFlow<String?>(null)
 
     private val visibleStations: Flow<List<Station>> = combine(tab, query) { t, q -> t to q }
         .flatMapLatest { (t, q) ->
@@ -80,11 +91,26 @@ class PlayerViewModel @Inject constructor(
             }
         }
 
-    private val browse = combine(tab, query, visibleStations, genre) { t, q, stations, g ->
-        val genres = if (t == StationTab.Discover && q == null) topGenres(stations) else emptyList()
-        val selected = g?.takeIf { it in genres }
-        Browse(t, q, if (selected == null) stations else stations.filter { selected in it.genres }, genres, selected)
+    private val countryChoice = combine(repository.countries, country) { all, selected ->
+        CountryChoice(all, selected?.takeIf { it in all })
     }
+
+    private val browse = combine(tab, query, visibleStations, genre, countryChoice) { t, q, all, g, countries ->
+        val catalog = t == StationTab.Discover && q == null
+        val selectedCountry = countries.selected.takeIf { catalog }
+        val stations = if (selectedCountry == null) all else all.filter { (it.country ?: Countries.POLAND) == selectedCountry }
+        val genres = if (catalog) topGenres(stations) else emptyList()
+        val selected = g?.takeIf { it in genres }
+        Browse(
+            tab = t,
+            query = q,
+            stations = if (selected == null) stations else stations.filter { selected in it.genres },
+            genres = genres,
+            genre = selected,
+            countries = countries.all,
+            country = selectedCountry,
+        )
+    }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<RadioUiState> = combine(
         browse,
@@ -104,6 +130,8 @@ class PlayerViewModel @Inject constructor(
             screen = screen,
             genres = b.genres,
             genre = b.genre,
+            countries = b.countries,
+            country = b.country,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RadioUiState())
 
@@ -123,6 +151,23 @@ class PlayerViewModel @Inject constructor(
 
     override fun selectGenre(newGenre: String?) {
         genre.value = newGenre
+    }
+
+    override fun selectCountry(newCountry: String?) {
+        genre.value = null
+        country.value = newCountry
+    }
+
+    override fun setCountries(codes: Set<String>) {
+        viewModelScope.launch {
+            val before = repository.countries.first()
+            val after = Countries.normalize(codes)
+            if (after == before) return@launch
+            repository.setCountries(after)
+            // Od razu pokazujemy dodany kraj — inaczej jego stacje byłyby pod tysiącem polskich.
+            selectCountry((after - before.toSet()).firstOrNull())
+            refreshCatalogs(force = false)
+        }
     }
 
     override fun openSearch() = query.update { it ?: "" }
@@ -159,7 +204,11 @@ class PlayerViewModel @Inject constructor(
         val stations: List<Station>,
         val genres: List<String>,
         val genre: String?,
+        val countries: List<String>,
+        val country: String?,
     )
+
+    private data class CountryChoice(val all: List<String>, val selected: String?)
 
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 250L

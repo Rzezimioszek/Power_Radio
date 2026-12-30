@@ -56,14 +56,17 @@ import androidx.tv.material3.Text
 import io.github.rzezimioszek.powerradio.DiscoverStatus
 import io.github.rzezimioszek.powerradio.RadioUiState
 import io.github.rzezimioszek.powerradio.StationTab
+import io.github.rzezimioszek.powerradio.core.model.Countries
 import io.github.rzezimioszek.powerradio.core.model.Genres
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.model.StationSource
+import io.github.rzezimioszek.powerradio.core.model.details
 import io.github.rzezimioszek.powerradio.core.ui.NowPlayingPane
 import io.github.rzezimioszek.powerradio.core.ui.PlayerActions
 import io.github.rzezimioszek.powerradio.core.ui.ScreenControls
 import io.github.rzezimioszek.powerradio.core.ui.StationLogo
 import io.github.rzezimioszek.powerradio.ui.BrowseActions
+import io.github.rzezimioszek.powerradio.ui.CountriesDialog
 import io.github.rzezimioszek.powerradio.ui.ScreenActions
 import io.github.rzezimioszek.powerradio.ui.ScreenSettingsDialog
 import io.github.rzezimioszek.powerradio.core.ui.R as UiR
@@ -86,7 +89,7 @@ fun TvRadioApp(state: RadioUiState, actions: PlayerActions, browse: BrowseAction
     // Fokus na listę ustawiamy sami tylko raz, na starcie — potem decyduje użytkownik.
     var initialFocusDone by rememberSaveable { mutableStateOf(false) }
     // Podgląd dotyczy bieżącej listy; po zmianie zakładki lub filtra stary jest nieaktualny.
-    LaunchedEffect(state.tab, state.genre, state.query) { focusedStation = null }
+    LaunchedEffect(state.tab, state.genre, state.country, state.query) { focusedStation = null }
 
     // Wstecz: z odtwarzacza wraca do listy, z wyszukiwania zamyka je; z listy wychodzi z aplikacji
     // (radio gra dalej w tle).
@@ -120,7 +123,7 @@ fun TvRadioApp(state: RadioUiState, actions: PlayerActions, browse: BrowseAction
                         // Strzałka w prawo z listy trafia od razu w Play/Pauza, a nie w najbliższy przycisk.
                         rightFocus = if (state.nowPlaying != null) playFocus else null,
                         // Strzałka w górę z pierwszej stacji wraca do bieżącej zakładki (gdy nie ma filtrów).
-                        upFocus = if (state.query == null && state.genres.isEmpty()) selectedTabFocus else null,
+                        upFocus = if (state.query == null && state.genres.isEmpty() && !state.showCountries) selectedTabFocus else null,
                         requestInitialFocus = !initialFocusDone,
                         onInitialFocus = { initialFocusDone = true },
                         onStationFocused = { focusedStation = it },
@@ -207,6 +210,7 @@ private fun TvHeader(
                 }
             }
         }
+        if (state.showCountries) TvCountryChips(state, browse)
         if (state.genres.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
@@ -222,6 +226,32 @@ private fun TvHeader(
             }
         }
     }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun TvCountryChips(state: RadioUiState, browse: BrowseActions) {
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+    Spacer(Modifier.height(8.dp))
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
+        item {
+            FilterChip(selected = false, onClick = { showPicker = true }) {
+                Text(if (state.countries.size > 1) "Kraje…" else "Dodaj stacje z innych krajów…")
+            }
+        }
+        if (state.countries.size > 1) {
+            item {
+                FilterChip(selected = state.country == null, onClick = { browse.selectCountry(null) }) { Text("Wszystkie") }
+            }
+            items(state.countries, key = { it }) { code ->
+                FilterChip(
+                    selected = code == state.country,
+                    onClick = { browse.selectCountry(if (code == state.country) null else code) },
+                ) { Text(Countries.name(code)) }
+            }
+        }
+    }
+    if (showPicker) CountriesDialog(state.countries, browse::setCountries, onDismiss = { showPicker = false })
 }
 
 @Composable
@@ -258,7 +288,7 @@ private fun TvStationList(
     val currentId = state.nowPlaying?.station?.id
     // Fokus startowy: grająca stacja, a jeśli jej nie ma na liście — pierwsza.
     val initialIndex = state.stations.indexOfFirst { it.id == currentId }.coerceAtLeast(0)
-    LaunchedEffect(state.tab, state.query == null, state.genre) {
+    LaunchedEffect(state.tab, state.query == null, state.genre, state.country) {
         listState.scrollToItem(initialIndex)
     }
     LaunchedEffect(Unit) {
@@ -351,6 +381,3 @@ private fun TvEmptyState(state: RadioUiState, modifier: Modifier = Modifier) {
         Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
-
-private fun Station.details(): String? =
-    listOfNotNull(city, Genres.labels(genres).joinToString(", ").ifEmpty { null }).joinToString(" · ").ifEmpty { null }

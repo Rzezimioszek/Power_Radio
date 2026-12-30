@@ -11,6 +11,7 @@ import io.github.rzezimioszek.powerradio.core.data.db.toEntity
 import io.github.rzezimioszek.powerradio.core.data.db.toStation
 import io.github.rzezimioszek.powerradio.core.data.remote.HttpJson
 import io.github.rzezimioszek.powerradio.core.data.remote.RadioBrowserClient
+import io.github.rzezimioszek.powerradio.core.model.Countries
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.model.StationCatalog
 import io.github.rzezimioszek.powerradio.core.model.StationSource
@@ -20,13 +21,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -49,6 +53,7 @@ class DefaultStationRepository @Inject constructor(
 
     override val curated: Flow<List<Station>> = observe { dao.observeBySource(StationSource.Curated) }
     override val discover: Flow<List<Station>> = observe { dao.observeBySource(StationSource.RadioBrowser) }
+    override val countries: Flow<List<String>> = prefs.countries
     override val favorites: Flow<List<Station>> = observe { dao.observeFavorites() }
     override val recents: Flow<List<Station>> = observe { dao.observeRecents(RECENTS_SHOWN) }
     override val favoriteIds: Flow<Set<String>> = dao.observeFavoriteIds().map { it.toSet() }
@@ -57,6 +62,10 @@ class DefaultStationRepository @Inject constructor(
         val key = StationText.searchKey(query)
         if (key.isEmpty()) return flowOf(emptyList())
         return observe { dao.search(key, SEARCH_LIMIT) }
+    }
+
+    override suspend fun setCountries(codes: Collection<String>) {
+        prefs.setCountries(codes)
     }
 
     override suspend fun station(id: String): Station? {
@@ -96,8 +105,7 @@ class DefaultStationRepository @Inject constructor(
         } ?: false
 
         val discoverCount = attempt(errors, "Radio Browser") {
-            val stale = now - prefs.discoverRefreshedAt() > DISCOVER_TTL_MS
-            if (force || stale || dao.count(StationSource.RadioBrowser) == 0) refreshDiscover(now) else null
+            refreshDiscover(now, force)
         }
 
         RefreshResult(curatedUpdated, discoverCount, errors)
@@ -118,15 +126,48 @@ class DefaultStationRepository @Inject constructor(
         return newer
     }
 
-    private suspend fun refreshDiscover(now: Long): Int {
-        val discovered = radioBrowser.polishStations()
+    /**
+     * Odświeża nieaktualne kraje i usuwa odznaczone. Awaria jednego kraju nie blokuje pozostałych.
+     * Zwraca liczbę pobranych stacji albo null, gdy nic nie wymagało odświeżenia.
+     */
+    private suspend fun refreshDiscover(now: Long, force: Boolean): Int? {
+        val selected = prefs.countries.first()
+        (dao.foreignCountries(StationSource.RadioBrowser) - selected.toSet())
+            .forEach { dao.replaceCountry(StationSource.RadioBrowser, it, emptyList()) }
+
+        var total: Int? = null
+        var failure: IOException? = null
+        for (country in selected) {
+            val stale = now - prefs.discoverRefreshedAt(country) > DISCOVER_TTL_MS
+            if (!force && !stale && dao.countInCountry(StationSource.RadioBrowser, country.dbCode()) > 0) continue
+            try {
+                total = (total ?: 0) + refreshCountry(country, now)
+            } catch (e: IOException) {
+                Log.w(TAG, "Katalog kraju $country", e)
+                failure = e
+            }
+        }
+        failure?.let { throw it }
+        return total
+    }
+
+    private suspend fun refreshCountry(country: String, now: Long): Int {
+        val discovered = radioBrowser.stations(country)
         if (discovered.isEmpty()) return 0 // nie czyścimy katalogu przy pustej odpowiedzi
-        val curated = dao.getBySource(StationSource.Curated).map { it.toStation() }
+        val curated = if (country == Countries.POLAND) dao.getBySource(StationSource.Curated).map { it.toStation() } else emptyList()
         val unique = StationMerger.discoverWithoutDuplicates(curated, discovered)
-        dao.replaceSource(StationSource.RadioBrowser, unique.mapIndexed { index, station -> station.toEntity(index) })
-        prefs.setDiscoverRefreshedAt(now)
+        val offset = Countries.all.indexOf(country) * POSITIONS_PER_COUNTRY
+        dao.replaceCountry(
+            StationSource.RadioBrowser,
+            country.dbCode(),
+            unique.mapIndexed { index, station -> station.toEntity(offset + index) },
+        )
+        prefs.setDiscoverRefreshedAt(country, now)
         return unique.size
     }
+
+    /** W bazie polskie stacje mają kraj null (tak jak zapisane przez wersję 1.0). */
+    private fun String.dbCode(): String? = takeIf { it != Countries.POLAND }
 
     /** Wbudowana lista trafia do bazy przy pierwszym starcie i gdy aktualizacja aplikacji przynosi nowszą. */
     private suspend fun ensureSeeded() {
@@ -154,7 +195,7 @@ class DefaultStationRepository @Inject constructor(
     private fun observe(query: () -> Flow<List<StationEntity>>): Flow<List<Station>> = flow {
         ensureSeeded()
         emitAll(query().map { list -> list.map { it.toStation() } })
-    }
+    }.flowOn(Dispatchers.Default) // tysiące stacji z JSON-em — nie na wątku interfejsu
 
     private suspend fun <T> attempt(errors: MutableList<String>, what: String, block: suspend () -> T): T? = try {
         block()
@@ -172,6 +213,7 @@ class DefaultStationRepository @Inject constructor(
         const val RECENTS_SHOWN = 20
         const val RECENTS_KEPT = 50
         const val SEARCH_LIMIT = 100
+        const val POSITIONS_PER_COUNTRY = 10_000
         const val CURATED_TTL_MS = 6 * 60 * 60 * 1000L
         const val DISCOVER_TTL_MS = 24 * 60 * 60 * 1000L
     }

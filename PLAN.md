@@ -253,6 +253,8 @@ Do tego możliwość **dodania własnej stacji** z URL-em (`source = USER`).
 | ✅ **5. UI TV** | `TvMainActivity`, układ lista/odtwarzacz, fokus, baner, pilot | gotowe na TV |
 | ✅ **6. AOD i wyłączony ekran** | tryb AOD, pixel shifting, `DreamService`, czarny ekran TV, opcjonalnie blokada przez Accessibility | kluczowy feature |
 | 🟡 **7. Szlif** | ✅ sleep timer, ✅ polskie gatunki, ✅ podpisywanie i materiały do Sklepu Play; ⬜ budzik, motywy, widżet ekranu głównego, testy na różnych TV | wersja 1.0 |
+| ✅ **1.1** | wybór krajów w „Odkrywaj” (telefon, TV, Auto), 19 regionalnych stacji Eska | stacje zagraniczne |
+| ⬜ **1.2** | poprawki z opinii: automatyczny start ostatniej stacji po połączeniu Bluetooth, uwagi z testów w Android Auto, regionalne VOX FM, Eska Łódź i Trójmiasto (brak potwierdzonych adresów) | opinie użytkowników |
 
 ---
 
