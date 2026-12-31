@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generuje docs/polityka-prywatnosci.html z docs/play-store/polityka-prywatnosci.md.
+"""Generuje polityka-prywatnosci.html (główny katalog i docs/) z docs/play-store/polityka-prywatnosci.md.
 
 Strona jest publikowana przez GitHub Pages (gałąź main, katalog /docs) pod adresem
 https://<użytkownik>.github.io/<repozytorium>/polityka-prywatnosci.html — ten adres wpisuje się
@@ -13,6 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "play-store" / "polityka-prywatnosci.md"
 OUT = ROOT / "docs" / "polityka-prywatnosci.html"
+# GitHub Pages publikuje główny katalog repozytorium, więc adres z Konsoli Play wskazuje na tę kopię.
+PAGES_COPY = ROOT / "polityka-prywatnosci.html"
 
 
 def inline(text: str) -> str:
@@ -82,7 +84,8 @@ def main() -> int:
 </body>
 </html>
 """, encoding="utf-8")
-    print(f"Zapisano {OUT.relative_to(ROOT)}")
+    PAGES_COPY.write_bytes(OUT.read_bytes())
+    print(f"Zapisano {OUT.relative_to(ROOT)} i {PAGES_COPY.relative_to(ROOT)}")
     return 0
 
 
