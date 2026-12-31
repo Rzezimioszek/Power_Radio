@@ -5,6 +5,11 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- Automatyczny start po połączeniu Bluetooth (opcjonalny; zgoda dopiero po włączeniu tej funkcji). -->
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
     <!-- Sprawdzamy, czy urządzenie ma ustawienia wygaszacza (część TV ich nie ma). -->
     <queries>
         <intent>
@@ -51,6 +56,32 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@style/Theme.PowerRadio.Ambient" />
+
+        <!-- Wizualizacje na pełnym ekranie; obrót obsługuje sam widok, bez przerywania animacji. -->
+        <activity
+            android:name=".screen.VisualizerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.PowerRadio.Ambient" />
+
+        <!-- Kod parowania z telefonem (telewizor). -->
+        <activity
+            android:name=".remote.PairingActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.PowerRadio.Ambient" />
+
+        <!-- Eksportowany, bo rozgłoszenie wysyła proces Bluetooth; akcja jest chroniona przez system. -->
+        <receiver
+            android:name=".autostart.BluetoothAutoStartReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Wygaszacz ekranu (DreamService) z tym samym widokiem co AOD. -->
         <service

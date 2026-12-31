@@ -5,6 +5,7 @@ import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
+import io.github.rzezimioszek.powerradio.core.model.Cover
 import io.github.rzezimioszek.powerradio.core.model.Genres
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.model.StreamFormat
@@ -43,41 +44,41 @@ object StationExtras {
     /** Tytuł i wykonawca utworu z metadanych strumienia (brak, gdy stacja nie podaje). */
     const val TRACK_TITLE = "power_radio.track_title"
     const val TRACK_ARTIST = "power_radio.track_artist"
+
+    /** Okładka utworu i jej strona w katalogu (brak, gdy nie znaleziono). */
+    const val COVER_URL = "power_radio.cover_url"
+    const val COVER_LINK = "power_radio.cover_link"
 }
 
 /** Mapowanie stacji na [MediaItem]. mediaId = [Station.id]. */
-fun Station.toMediaItem(streamIndex: Int = 0, track: Track? = null): MediaItem {
+fun Station.toMediaItem(streamIndex: Int = 0, track: Track? = null, cover: Cover? = null): MediaItem {
     val stream = streams[streamIndex.coerceIn(streams.indices)]
     return MediaItem.Builder()
         .setMediaId(id)
         .setUri(stream.url.toUri())
         .apply { if (stream.format == StreamFormat.Hls) setMimeType(MimeTypes.APPLICATION_M3U8) }
-        .setMediaMetadata(metadata(streamIndex, track))
+        .setMediaMetadata(metadata(streamIndex, track, cover))
         .build()
 }
 
 /**
  * Metadane widoczne w powiadomieniu, na ekranie blokady i w Android Auto:
- * gdy znamy utwór, tytuł = utwór, a wykonawca = „wykonawca · stacja”;
- * w przeciwnym razie tytuł = nazwa stacji.
+ * w pierwszej linii stacja, w drugiej „wykonawca – utwór”, a gdy stacja go nie podaje — gatunki.
+ * Auto i system czytają różne pola (display title/subtitle albo title/artist), więc obie pary są takie same.
  */
-fun Station.metadata(streamIndex: Int = 0, track: Track? = null): MediaMetadata =
-    MediaMetadata.Builder()
-        .setTitle(track?.title ?: name)
-        .setArtist(
-            when {
-                track == null -> Genres.labels(genres).joinToString(" · ").ifEmpty { null }
-                track.artist != null -> "${track.artist} · $name"
-                else -> name
-            },
-        )
+fun Station.metadata(streamIndex: Int = 0, track: Track? = null, cover: Cover? = null): MediaMetadata {
+    val secondLine = secondLine(track)
+    return MediaMetadata.Builder()
+        .setTitle(name)
+        .setArtist(secondLine)
+        .setSubtitle(secondLine)
         .setStation(name)
         .setAlbumTitle(name)
         .setDisplayTitle(name)
         .setGenre(genres.firstOrNull()?.let(Genres::label))
         .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
-        // Logo w powiadomieniu, na ekranie blokady i w Android Auto (Media3 pobiera je sam).
-        .setArtworkUri(logo?.toUri() ?: StationArtwork.fallback)
+        // Okładka albo logo w powiadomieniu, na ekranie blokady i w Android Auto (Media3 pobiera je sam).
+        .setArtworkUri((cover?.imageUrl ?: logo)?.toUri() ?: StationArtwork.fallback)
         .setIsPlayable(true)
         .setIsBrowsable(false)
         .setExtras(
@@ -87,15 +88,31 @@ fun Station.metadata(streamIndex: Int = 0, track: Track? = null): MediaMetadata 
                     putString(StationExtras.TRACK_TITLE, it.title)
                     putString(StationExtras.TRACK_ARTIST, it.artist)
                 }
+                cover?.let {
+                    putString(StationExtras.COVER_URL, it.imageUrl)
+                    putString(StationExtras.COVER_LINK, it.link)
+                }
             },
         )
         .build()
+}
+
+internal fun Station.secondLine(track: Track?): String? =
+    if (track != null) {
+        listOfNotNull(track.artist, track.title).joinToString(" – ")
+    } else {
+        Genres.labels(genres).joinToString(" · ").ifEmpty { null }
+    }
 
 /** Utwór zapisany w metadanych (null, gdy stacja nie podaje, co gra). */
 val MediaMetadata.track: Track?
     get() = extras?.getString(StationExtras.TRACK_TITLE)?.let { title ->
         Track(title = title, artist = extras?.getString(StationExtras.TRACK_ARTIST))
     }
+
+/** Okładka zapisana w metadanych (null, gdy nie znaleziono albo wyłączono okładki). */
+val MediaMetadata.cover: Cover?
+    get() = extras?.getString(StationExtras.COVER_URL)?.let { Cover(it, extras?.getString(StationExtras.COVER_LINK)) }
 
 /** Indeks strumienia zapisany w metadanych elementu (0, gdy brak). */
 val MediaItem.streamIndex: Int

@@ -9,7 +9,7 @@ import io.github.rzezimioszek.powerradio.core.model.Genres
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.ui.NowPlaying
 import io.github.rzezimioszek.powerradio.core.ui.PlayerActions
-import io.github.rzezimioszek.powerradio.playback.PlaybackConnection
+import io.github.rzezimioszek.powerradio.playback.ActivePlayer
 import io.github.rzezimioszek.powerradio.screen.ScreenSettings
 import io.github.rzezimioszek.powerradio.screen.ScreenSettingsRepository
 import io.github.rzezimioszek.powerradio.ui.BrowseActions
@@ -62,19 +62,21 @@ data class RadioUiState(
 ) {
     /** Pasek krajów pokazujemy tylko w katalogu „Odkrywaj”. */
     val showCountries: Boolean get() = isLoaded && tab == StationTab.Discover && query == null
+
+    /** Ułożenie własnej kolejności ma sens od dwóch ulubionych. */
+    val canReorder: Boolean get() = isLoaded && tab == StationTab.Favorites && query == null && stations.size > 1
 }
 
 /**
- * Stan ekranu przeglądania. Odtwarzanie obsługuje [PlaybackConnection] (wspólne z trybem AOD
- * i wygaszaczem), a stan odtwarzacza żyje w serwisie — zamknięcie aktywności nie przerywa dźwięku.
+ * Stan ekranu przeglądania. Odtwarzanie obsługuje [ActivePlayer] (telefon albo sterowany telewizor), a stan odtwarzacza żyje w serwisie — zamknięcie aktywności nie przerywa dźwięku.
  */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     private val repository: StationRepository,
-    connection: PlaybackConnection,
+    player: ActivePlayer,
     private val screenSettings: ScreenSettingsRepository,
-) : ViewModel(), PlayerActions by connection, BrowseActions {
+) : ViewModel(), PlayerActions by player, BrowseActions {
 
     private val tab = MutableStateFlow<StationTab?>(null) // null do czasu wyboru zakładki startowej
     private val query = MutableStateFlow<String?>(null)
@@ -115,7 +117,7 @@ class PlayerViewModel @Inject constructor(
     val state: StateFlow<RadioUiState> = combine(
         browse,
         repository.favoriteIds.onStart { emit(emptySet()) },
-        connection.nowPlaying,
+        player.nowPlaying,
         discoverStatus,
         screenSettings.settings.onStart<ScreenSettings?> { emit(null) },
     ) { b, favorites, nowPlaying: NowPlaying?, status, screen ->
@@ -170,6 +172,17 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    override fun reorderFavorites(ids: List<String>) {
+        viewModelScope.launch { repository.reorderFavorites(ids) }
+    }
+
+    override fun playRandom() {
+        val current = state.value.nowPlaying?.station?.id
+        val stations = state.value.stations
+        val station = stations.filter { it.id != current }.randomOrNull() ?: return
+        playStation(station, stations)
+    }
+
     override fun openSearch() = query.update { it ?: "" }
 
     override fun setQuery(text: String) = query.update { text }
@@ -188,6 +201,8 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch {
             screenSettings.setIdleAction(settings.idleAction)
             screenSettings.setIdleMinutes(settings.idleMinutes)
+            screenSettings.setShowCovers(settings.showCovers)
+            screenSettings.setVisual(settings.visual)
         }
     }
 

@@ -42,6 +42,8 @@ class AmbientActivity : ComponentActivity() {
     private val mode: Mode
         get() = intent.getStringExtra(EXTRA_MODE)?.let { name -> Mode.entries.firstOrNull { it.name == name } } ?: Mode.Ambient
 
+    val isBlack: Boolean get() = mode == Mode.Black
+
     private val isTv by lazy { isTelevision() }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -3,6 +3,8 @@ package io.github.rzezimioszek.powerradio.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -63,6 +67,10 @@ import io.github.rzezimioszek.powerradio.RadioUiState
 import io.github.rzezimioszek.powerradio.StationTab
 import io.github.rzezimioszek.powerradio.core.model.Countries
 import io.github.rzezimioszek.powerradio.core.model.Genres
+import io.github.rzezimioszek.powerradio.core.model.EqualizerState
+import io.github.rzezimioszek.powerradio.core.model.WaveformSource
+import io.github.rzezimioszek.powerradio.core.ui.SoundControls
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.model.details
 import io.github.rzezimioszek.powerradio.core.ui.FavoriteButton
@@ -71,7 +79,12 @@ import io.github.rzezimioszek.powerradio.core.ui.NowPlayingPane
 import io.github.rzezimioszek.powerradio.core.ui.PlayPauseIcon
 import io.github.rzezimioszek.powerradio.core.ui.PlayerActions
 import io.github.rzezimioszek.powerradio.core.ui.ScreenControls
+import io.github.rzezimioszek.powerradio.remote.RemoteClient
+import io.github.rzezimioszek.powerradio.remote.RemoteMessage
+import io.github.rzezimioszek.powerradio.remote.RemoteServer
+import io.github.rzezimioszek.powerradio.remote.TvScreen
 import io.github.rzezimioszek.powerradio.screen.ScreenSettings
+import kotlinx.coroutines.flow.Flow
 import io.github.rzezimioszek.powerradio.core.ui.StationLogo
 import io.github.rzezimioszek.powerradio.core.ui.statusLine
 import io.github.rzezimioszek.powerradio.core.ui.R as UiR
@@ -85,6 +98,10 @@ interface BrowseActions {
     fun selectCountry(newCountry: String?)
     /** Kraje, z których katalog „Odkrywaj” pobiera stacje. */
     fun setCountries(codes: Set<String>)
+    /** Zapisuje kolejność ulubionych. */
+    fun reorderFavorites(ids: List<String>)
+    /** Włącza losową stację z widocznej listy. */
+    fun playRandom()
     fun openSearch()
     fun setQuery(text: String)
     fun closeSearch()
@@ -97,13 +114,65 @@ interface ScreenActions {
     fun showAmbient()
     fun screenOff()
     fun updateSettings(settings: ScreenSettings)
+    /** Adresy urządzeń Bluetooth, po których połączeniu radio samo gra. */
+    val autoStartDevices: Flow<Set<String>>
+    fun setAutoStartDevices(addresses: Set<String>)
+    /** Grany dźwięk dla wizualizacji. */
+    val waveform: WaveformSource
+    fun showVisualizer()
+    fun equalizer(stationId: String?): Flow<EqualizerState>
+    fun setEqualizer(stationId: String?, state: EqualizerState)
     /** null, gdy urządzenie nie ma systemowych ustawień wygaszacza (część TV). */
     val openScreensaverSettings: (() -> Unit)?
+    /** Sterowanie telewizorem z telefonu; null na telewizorze. */
+    val remote: RemoteClient?
+    /** Strona telewizora; null na telefonie. */
+    val remoteHost: RemoteServer?
 }
 
 private val ScreenActions.screenOffLabel get() = if (isTv) "Czarny ekran" else "Wyłącz ekran"
 
-private fun ScreenActions.controls() = ScreenControls(::showAmbient, ::screenOff, screenOffLabel)
+/** Przy sterowaniu telewizorem AOD i czarny ekran włączają się na nim, a nie w telefonie. */
+@Composable
+private fun ScreenActions.controls(): ScreenControls {
+    val remote = remote
+    if (remote == null || connectedTv() == null) return ScreenControls(::showAmbient, ::screenOff, screenOffLabel)
+    return ScreenControls(
+        onAmbient = { remote.send(RemoteMessage.Screen(TvScreen.Ambient)) },
+        onScreenOff = { remote.send(RemoteMessage.Screen(TvScreen.Black)) },
+        screenOffLabel = "Czarny ekran",
+    )
+}
+
+/** Korektor i wizualizacja; okno korektora otwiera się nad bieżącym ekranem. */
+@Composable
+internal fun rememberSoundControls(state: RadioUiState, screen: ScreenActions): SoundControls? {
+    screen.remote?.let { remote -> screen.connectedTv()?.let { return rememberTvSoundControls(remote, it.tv ?: return null, screen.waveform) } }
+    var showEqualizer by rememberSaveable { mutableStateOf(false) }
+    val settings = state.screen ?: return null
+    if (showEqualizer) {
+        // Okno dotyczy stacji, przy której je otwarto, nawet gdy w tle zmieni się na inną.
+        val station = remember { state.nowPlaying?.station }
+        val equalizer by remember { screen.equalizer(station?.id) }.collectAsStateWithLifecycle(null)
+        equalizer?.let {
+            EqualizerDialog(
+                saved = it,
+                stationName = station?.name,
+                isTv = screen.isTv,
+                onChange = { changed -> screen.setEqualizer(station?.id, changed) },
+                onDismiss = { showEqualizer = false },
+            )
+        }
+    }
+    return SoundControls(
+        waveform = screen.waveform,
+        visual = settings.visual,
+        still = settings.still,
+        onVisual = { screen.updateSettings(settings.withVisual(it)) },
+        onFullscreenVisual = screen::showVisualizer,
+        onEqualizer = { showEqualizer = true },
+    )
+}
 
 /** Szerokość, od której pokazujemy dwa panele (lista + odtwarzacz): tablety, składane, TV. */
 private val TwoPaneMinWidth = 840.dp
@@ -116,6 +185,7 @@ fun RadioApp(state: RadioUiState, actions: PlayerActions, browse: BrowseActions,
         val header: @Composable () -> Unit = { BrowseHeader(state, browse, screen, onOpenSettings = { showSettings = true }) }
         if (maxWidth >= TwoPaneMinWidth) TwoPaneLayout(state, actions, browse, screen, header) else PhoneLayout(state, actions, browse, screen, header)
     }
+    screen.remote?.let { RemoteMessages(it) }
     val settings = state.screen
     if (showSettings && settings != null) {
         ScreenSettingsDialog(settings, screen, onDismiss = { showSettings = false })
@@ -134,12 +204,13 @@ private fun TwoPaneLayout(
         Row(Modifier.safeDrawingPadding()) {
             Column(Modifier.fillMaxHeight().fillMaxWidth(0.35f)) {
                 header()
-                BrowsePane(state, actions, browse, Modifier.fillMaxSize())
+                BrowsePane(state, actions, browse, Modifier.weight(1f))
+                screen.remote?.let { RemoteBar(it) }
             }
             VerticalDivider()
             val nowPlaying = state.nowPlaying
             if (nowPlaying != null) {
-                NowPlayingPane(nowPlaying, actions, Modifier.fillMaxSize(), screen.controls())
+                NowPlayingPane(nowPlaying, actions, Modifier.fillMaxSize(), screen.controls(), rememberSoundControls(state, screen))
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("Wybierz stację z listy", style = MaterialTheme.typography.titleLarge)
@@ -163,11 +234,28 @@ private fun PhoneLayout(
     if (showPlayer && nowPlaying != null) {
         BackHandler { showPlayer = false }
         Surface(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize()) {
-                NowPlayingPane(nowPlaying, actions, Modifier.fillMaxSize(), screen.controls(), contentPadding = WindowInsets.safeDrawing.asPaddingValues())
-                IconButton(onClick = { showPlayer = false }, modifier = Modifier.safeDrawingPadding().padding(8.dp)) {
-                    Icon(painterResource(UiR.drawable.ic_expand_more), contentDescription = "Zwiń odtwarzacz")
+            val controlsTv = screen.connectedTv() != null
+            val insets = WindowInsets.safeDrawing
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    NowPlayingPane(
+                        nowPlaying,
+                        actions,
+                        Modifier.fillMaxSize(),
+                        screen.controls(),
+                        rememberSoundControls(state, screen),
+                        // Dolny odstęp przejmuje pasek telewizora, gdy jest widoczny.
+                        contentPadding = (if (controlsTv) insets.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal) else insets).asPaddingValues(),
+                    )
+                    Row(Modifier.safeDrawingPadding().fillMaxWidth().padding(8.dp)) {
+                        IconButton(onClick = { showPlayer = false }) {
+                            Icon(painterResource(UiR.drawable.ic_expand_more), contentDescription = "Zwiń odtwarzacz")
+                        }
+                        Spacer(Modifier.weight(1f))
+                        screen.remote?.let { RemoteButton(it) }
+                    }
                 }
+                screen.remote?.let { RemoteBar(it, Modifier.navigationBarsPadding()) }
             }
         }
         return
@@ -175,7 +263,12 @@ private fun PhoneLayout(
 
     Scaffold(
         topBar = header,
-        bottomBar = { nowPlaying?.let { MiniPlayer(it, actions, onExpand = { showPlayer = true }) } },
+        bottomBar = {
+            Column {
+                screen.remote?.let { RemoteBar(it, if (nowPlaying == null) Modifier.navigationBarsPadding() else Modifier) }
+                nowPlaying?.let { MiniPlayer(it, actions, onExpand = { showPlayer = true }) }
+            }
+        },
     ) { padding ->
         BrowsePane(state, actions, browse, Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()), PaddingValues(bottom = padding.calculateBottomPadding()))
     }
@@ -188,11 +281,16 @@ private fun BrowseHeader(state: RadioUiState, browse: BrowseActions, screen: Scr
     val query = state.query
     if (query == null) {
         TopAppBar(
-            title = { Text("Power Radio") },
+            // Telefon w poziomie ma wąski pasek: tytuł się zmniejsza, zamiast zawijać.
+            title = { Text("Power Radio", maxLines = 1, autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 22.sp)) },
             actions = {
+                IconButton(onClick = browse::playRandom, enabled = state.stations.isNotEmpty()) {
+                    Icon(painterResource(UiR.drawable.ic_shuffle), contentDescription = "Losuj stację z listy")
+                }
                 IconButton(onClick = browse::openSearch) {
                     Icon(painterResource(UiR.drawable.ic_search), contentDescription = "Szukaj stacji")
                 }
+                screen.remote?.let { RemoteButton(it) }
                 OverflowMenu(screen, onOpenSettings)
             },
         )
@@ -249,6 +347,15 @@ private fun BrowsePane(
             }
         }
         if (state.showCountries) CountryChips(state, browse)
+        if (state.canReorder) {
+            var showOrder by rememberSaveable { mutableStateOf(false) }
+            AssistChip(
+                onClick = { showOrder = true },
+                label = { Text("Zmień kolejność…") },
+                modifier = Modifier.padding(horizontal = 12.dp),
+            )
+            if (showOrder) FavoritesOrderDialog(state.stations, isTv = false, browse::reorderFavorites, onDismiss = { showOrder = false })
+        }
         if (state.genres.isNotEmpty()) GenreChips(state, browse)
         if (state.stations.isEmpty()) {
             EmptyState(state, browse, Modifier.fillMaxSize().padding(contentPadding))

@@ -26,10 +26,19 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.rzezimioszek.powerradio.core.data.DataPreferences
 import io.github.rzezimioszek.powerradio.core.data.StationRepository
+import io.github.rzezimioszek.powerradio.core.data.remote.CoverFinder
 import io.github.rzezimioszek.powerradio.core.model.Station
+import io.github.rzezimioszek.powerradio.core.player.audio.AudioTap
+import io.github.rzezimioszek.powerradio.core.player.audio.SoundProcessor
+import io.github.rzezimioszek.powerradio.core.player.audio.SoundRenderersFactory
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import java.util.Date
@@ -42,10 +51,14 @@ import javax.inject.Inject
  * a także wyłącznik czasowy ([SleepTimer]).
  */
 @AndroidEntryPoint
+@OptIn(ExperimentalCoroutinesApi::class)
 @androidx.annotation.OptIn(UnstableApi::class)
 class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var repository: StationRepository
+    @Inject lateinit var preferences: DataPreferences
+    @Inject lateinit var coverFinder: CoverFinder
+    @Inject lateinit var audioTap: AudioTap
 
     private val scope = MainScope()
     private var session: MediaLibrarySession? = null
@@ -56,6 +69,7 @@ class PlaybackService : MediaLibraryService() {
     private val library by lazy { StationLibrary(repository) }
     private var sleepTimer: SleepTimer? = null
     private var favoriteIds: Set<String> = emptySet()
+    private val currentStationId = MutableStateFlow<String?>(null)
 
     override fun onCreate() {
         super.onCreate()
@@ -67,7 +81,8 @@ class PlaybackService : MediaLibraryService() {
             .setConnectTimeoutMs(10_000)
             .setReadTimeoutMs(20_000)
 
-        val player = ExoPlayer.Builder(this)
+        val sound = SoundProcessor(audioTap)
+        val player = ExoPlayer.Builder(this, SoundRenderersFactory(this, sound, audioTap))
             .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(this, httpFactory)))
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -82,7 +97,11 @@ class PlaybackService : MediaLibraryService() {
         // „Następna stacja” po ostatniej wraca do pierwszej (strumienie na żywo nigdy się nie kończą).
         player.repeatMode = Player.REPEAT_MODE_ALL
         player.addListener(LiveStreamGuard(player, ::stationFor))
-        player.addListener(NowPlayingUpdater(player, ::stationFor))
+        val nowPlaying = NowPlayingUpdater(player, ::stationFor, scope) { track ->
+            if (preferences.coversEnabled.first()) coverFinder.find(track) else null
+        }
+        player.addListener(nowPlaying)
+        scope.launch { preferences.coversEnabled.collect(nowPlaying::onCoversEnabled) }
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 val id = mediaItem?.mediaId ?: return
@@ -93,8 +112,15 @@ class PlaybackService : MediaLibraryService() {
             }
         })
         player.addListener(object : Player.Listener {
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = updateButtons()
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                currentStationId.value = mediaItem?.mediaId
+                updateButtons()
+            }
         })
+        scope.launch {
+            // Stacja może mieć własne ustawienie korektora.
+            currentStationId.flatMapLatest(preferences::equalizer).collect { sound.curve = if (it.enabled) it.curve else null }
+        }
         sleepTimer = SleepTimer(player, ::onSleepTimerChanged).also(player::addListener)
 
         session = MediaLibrarySession.Builder(this, player, LibraryCallback())

@@ -3,6 +3,7 @@ package io.github.rzezimioszek.powerradio.core.player
 import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaConstants
 import io.github.rzezimioszek.powerradio.core.data.StationRepository
 import io.github.rzezimioszek.powerradio.core.model.Countries
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.first
  * kolejka to cały folder, a „następna/poprzednia” na kierownicy przełącza w jego obrębie.
  * W kolejce odtwarzania elementy mają już zwykłe [Station.id].
  */
+@androidx.annotation.OptIn(UnstableApi::class)
 internal class StationLibrary(private val repository: StationRepository) {
 
     /** Kolejka dla wybranego elementu (folderu lub stacji) albo zapytania głosowego. */

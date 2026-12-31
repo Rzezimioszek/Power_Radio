@@ -16,6 +16,7 @@ import io.github.rzezimioszek.powerradio.core.data.StationRepository
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.player.PlaybackService
 import io.github.rzezimioszek.powerradio.core.player.StationCommands
+import io.github.rzezimioszek.powerradio.core.player.cover
 import io.github.rzezimioszek.powerradio.core.player.track
 import io.github.rzezimioszek.powerradio.core.ui.NowPlaying
 import io.github.rzezimioszek.powerradio.core.ui.PlayerActions
@@ -155,6 +156,22 @@ class PlaybackConnection @Inject constructor(
         )
     }
 
+    /**
+     * Przekazuje odtwarzanie innemu urządzeniu: zatrzymuje je tutaj i zwraca stację z najbliższą
+     * okolicą kolejki. null, gdy nic nie gra.
+     */
+    suspend fun handOver(): Pair<Station, List<Station>>? {
+        val c = controller ?: return null
+        if (c.currentMediaItem == null || !c.playWhenReady || c.playbackState == Player.STATE_IDLE) return null
+        val index = c.currentMediaItemIndex
+        val range = (index - HAND_OVER_RADIUS).coerceAtLeast(0)..(index + HAND_OVER_RADIUS).coerceAtMost(c.mediaItemCount - 1)
+        val ids = range.map { c.getMediaItemAt(it).mediaId }
+        val station = repository.station(c.currentMediaItem?.mediaId ?: return null) ?: return null
+        val queue = ids.mapNotNull { repository.station(it) }
+        c.pause()
+        return station to queue
+    }
+
     private fun Player.ensurePlaying() {
         if (playbackState == Player.STATE_IDLE) prepare()
         play()
@@ -163,6 +180,7 @@ class PlaybackConnection @Inject constructor(
     private fun MediaController.nowPlaying(station: Station) = NowPlaying(
         station = station,
         track = currentMediaItem?.mediaMetadata?.track,
+        cover = currentMediaItem?.mediaMetadata?.cover,
         isPlaying = playWhenReady && playerError == null,
         isBuffering = playWhenReady && playbackState == Player.STATE_BUFFERING,
         error = playerError?.let(::describe),
@@ -184,5 +202,6 @@ class PlaybackConnection @Inject constructor(
     private companion object {
         const val TAG = "PlaybackConnection"
         const val QUEUE_RADIUS = 100
+        const val HAND_OVER_RADIUS = 25
     }
 }

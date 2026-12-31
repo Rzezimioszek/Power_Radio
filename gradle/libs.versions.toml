@@ -2,7 +2,8 @@
 # SDK
 compileSdk = "37"
 compileSdkMinor = "2"
-targetSdk = "37"
+# 36, nie 37: przy 37 Android 17 po cichu wycisza dźwięk uruchomiony z tła (automatyczny start po Bluetooth).
+targetSdk = "36"
 minSdk = "26"
 
 # Narzędzia budowania

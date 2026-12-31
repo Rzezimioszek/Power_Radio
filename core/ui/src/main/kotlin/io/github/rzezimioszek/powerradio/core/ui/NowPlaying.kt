@@ -1,5 +1,6 @@
 package io.github.rzezimioszek.powerradio.core.ui
 
+import io.github.rzezimioszek.powerradio.core.model.Cover
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.model.Track
 
@@ -7,6 +8,7 @@ import io.github.rzezimioszek.powerradio.core.model.Track
 data class NowPlaying(
     val station: Station,
     val track: Track? = null,
+    val cover: Cover? = null,
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
     val isFavorite: Boolean = false,

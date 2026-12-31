@@ -65,8 +65,10 @@ import io.github.rzezimioszek.powerradio.core.ui.NowPlayingPane
 import io.github.rzezimioszek.powerradio.core.ui.PlayerActions
 import io.github.rzezimioszek.powerradio.core.ui.ScreenControls
 import io.github.rzezimioszek.powerradio.core.ui.StationLogo
+import io.github.rzezimioszek.powerradio.ui.rememberSoundControls
 import io.github.rzezimioszek.powerradio.ui.BrowseActions
 import io.github.rzezimioszek.powerradio.ui.CountriesDialog
+import io.github.rzezimioszek.powerradio.ui.FavoritesOrderDialog
 import io.github.rzezimioszek.powerradio.ui.ScreenActions
 import io.github.rzezimioszek.powerradio.ui.ScreenSettingsDialog
 import io.github.rzezimioszek.powerradio.core.ui.R as UiR
@@ -90,6 +92,8 @@ fun TvRadioApp(state: RadioUiState, actions: PlayerActions, browse: BrowseAction
     var initialFocusDone by rememberSaveable { mutableStateOf(false) }
     // Podgląd dotyczy bieżącej listy; po zmianie zakładki lub filtra stary jest nieaktualny.
     LaunchedEffect(state.tab, state.genre, state.country, state.query) { focusedStation = null }
+    // Zmiana z telefonu (albo kanałem ±) ma być od razu widoczna, a nie schowana pod podglądem.
+    LaunchedEffect(state.nowPlaying?.station?.id, state.screen?.visual, state.screen?.showCovers) { focusedStation = null }
 
     // Wstecz: z odtwarzacza wraca do listy, z wyszukiwania zamyka je; z listy wychodzi z aplikacji
     // (radio gra dalej w tle).
@@ -123,7 +127,7 @@ fun TvRadioApp(state: RadioUiState, actions: PlayerActions, browse: BrowseAction
                         // Strzałka w prawo z listy trafia od razu w Play/Pauza, a nie w najbliższy przycisk.
                         rightFocus = if (state.nowPlaying != null) playFocus else null,
                         // Strzałka w górę z pierwszej stacji wraca do bieżącej zakładki (gdy nie ma filtrów).
-                        upFocus = if (state.query == null && state.genres.isEmpty() && !state.showCountries) selectedTabFocus else null,
+                        upFocus = if (state.query == null && state.genres.isEmpty() && !state.showCountries && !state.canReorder) selectedTabFocus else null,
                         requestInitialFocus = !initialFocusDone,
                         onInitialFocus = { initialFocusDone = true },
                         onStationFocused = { focusedStation = it },
@@ -150,6 +154,7 @@ fun TvRadioApp(state: RadioUiState, actions: PlayerActions, browse: BrowseAction
                     actions = actions,
                     modifier = Modifier.fillMaxSize().alpha(if (preview == null) 1f else 0f),
                     screen = ScreenControls(screen::showAmbient, screen::screenOff, "Czarny ekran"),
+                    sound = rememberSoundControls(state, screen),
                     playButtonModifier = Modifier.focusRequester(playFocus),
                 )
             }
@@ -180,6 +185,9 @@ private fun TvHeader(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Power Radio", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+        IconButton(onClick = browse::playRandom) {
+            Icon(painterResource(UiR.drawable.ic_shuffle), contentDescription = "Losuj stację z listy")
+        }
         IconButton(onClick = { if (state.query == null) browse.openSearch() else browse.closeSearch() }) {
             Icon(
                 painterResource(if (state.query == null) UiR.drawable.ic_search else UiR.drawable.ic_close),
@@ -187,7 +195,7 @@ private fun TvHeader(
             )
         }
         IconButton(onClick = onOpenSettings) {
-            Icon(painterResource(UiR.drawable.ic_bedtime), contentDescription = "Ustawienia ekranu")
+            Icon(painterResource(UiR.drawable.ic_bedtime), contentDescription = "Ustawienia")
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -211,6 +219,7 @@ private fun TvHeader(
             }
         }
         if (state.showCountries) TvCountryChips(state, browse)
+        if (state.canReorder) TvReorderChip(state, browse)
         if (state.genres.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
@@ -226,6 +235,15 @@ private fun TvHeader(
             }
         }
     }
+}
+
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun TvReorderChip(state: RadioUiState, browse: BrowseActions) {
+    var showOrder by rememberSaveable { mutableStateOf(false) }
+    Spacer(Modifier.height(8.dp))
+    FilterChip(selected = false, onClick = { showOrder = true }) { Text("Zmień kolejność…") }
+    if (showOrder) FavoritesOrderDialog(state.stations, isTv = true, browse::reorderFavorites, onDismiss = { showOrder = false })
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)

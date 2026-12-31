@@ -109,6 +109,13 @@ interface StationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addFavorite(favorite: FavoriteEntity)
 
+    /** Zapisuje kolejność ulubionych; dodane w międzyczasie (spoza [ids]) zostają na końcu. */
+    @Transaction
+    suspend fun reorderFavorites(ids: List<String>) = ids.forEachIndexed { index, id -> setFavoritePosition(id, index + 1L) }
+
+    @Query("UPDATE favorites SET addedAt = :position WHERE stationId = :id")
+    suspend fun setFavoritePosition(id: String, position: Long)
+
     @Query("DELETE FROM favorites WHERE stationId = :id")
     suspend fun removeFavorite(id: String)
 

@@ -1,6 +1,6 @@
 # Odpowiedzi do formularzy w Konsoli Play
 
-Stan dla wersji 1.0.0. Przy zmianie funkcji (np. dodaniu analityki) odpowiedzi trzeba zaktualizować.
+Stan dla wersji 1.2.0. Przy zmianie funkcji (np. dodaniu analityki) odpowiedzi trzeba zaktualizować.
 
 ## Bezpieczeństwo danych (Data safety)
 
@@ -13,7 +13,10 @@ Stan dla wersji 1.0.0. Przy zmianie funkcji (np. dodaniu analityki) odpowiedzi t
 Uzasadnienie „Nie”: ulubione, historia i ustawienia zostają na urządzeniu (dane przetwarzane
 wyłącznie na urządzeniu nie są według zasad Google „zbierane”). Do serwerów nadawców i radio-browser.info
 trafiają tylko żądania treści (strumień, lista stacji, identyfikator stacji do licznika popularności) —
-bez identyfikatorów użytkownika i urządzenia. Zapytanie głosowe z Asystenta służy wyłącznie
+bez identyfikatorów użytkownika i urządzenia. Do katalogu Apple trafia wykonawca i tytuł granego utworu
+(okładki; można je wyłączyć), także bez identyfikatorów. Adresy wybranych urządzeń Bluetooth zostają
+na urządzeniu. Sterowanie telewizorem działa bezpośrednio między urządzeniami użytkownika w sieci domowej, po sparowaniu kodem;
+wydawca ani żaden serwer nic nie otrzymuje. Zapytanie głosowe z Asystenta służy wyłącznie
 do wyszukania stacji na urządzeniu.
 
 Pytanie o szyfrowanie: zaznaczenie „Tak” byłoby nieprawdziwe, dopóki aplikacja odtwarza strumienie HTTP.
@@ -29,6 +32,9 @@ odpowiedź można zmienić na „Tak”.
   odtwarzanie trwa przy zgaszonym ekranie i jest sterowane z powiadomienia”. Konsola może poprosić
   o link do krótkiego filmu (np. nagranie ekranu w YouTube jako niepubliczne): włączenie stacji,
   zgaszenie ekranu, sterowanie z powiadomienia.
+- Sterowanie telewizorem z telefonu (sieć lokalna) korzysta z samego `INTERNET`; przy `targetSdk` 37 dojdzie zgoda na sieć lokalną.
+- `BLUETOOTH_CONNECT` („Urządzenia w pobliżu”) — tylko dla opcjonalnego startu po połączeniu Bluetooth;
+  prośba o zgodę pojawia się dopiero w tym oknie ustawień.
 - Brak lokalizacji, kontaktów, mikrofonu, pamięci i powiadomień (powiadomienie multimedialne
   nie wymaga zgody `POST_NOTIFICATIONS`).
 

@@ -34,6 +34,7 @@ data class StationEntity(
 @Entity(tableName = "favorites")
 data class FavoriteEntity(
     @PrimaryKey val stationId: String,
+    /** Klucz sortowania: czas dodania, a po ręcznym ułożeniu numer pozycji (1, 2…) — nowe trafiają więc na koniec. */
     val addedAt: Long,
 )
 

@@ -2,19 +2,30 @@ package io.github.rzezimioszek.powerradio.core.player
 
 import androidx.media3.common.Metadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
+import io.github.rzezimioszek.powerradio.core.model.Cover
 import io.github.rzezimioszek.powerradio.core.model.Station
 import io.github.rzezimioszek.powerradio.core.model.Track
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * Przenosi „teraz gra” z metadanych strumienia (ICY w Icecast/Shoutcast, ID3 w HLS)
  * do metadanych bieżącego elementu, żeby widziały je UI, powiadomienie i Android Auto.
+ * Okładka dochodzi chwilę później — do tego czasu widać logo stacji.
  */
+@androidx.annotation.OptIn(UnstableApi::class)
 internal class NowPlayingUpdater(
     private val player: Player,
     private val stationLookup: (String) -> Station?,
+    private val scope: CoroutineScope,
+    private val coverFor: suspend (Track) -> Cover?,
 ) : Player.Listener {
+
+    private var coverSearch: Job? = null
 
     override fun onMetadata(metadata: Metadata) {
         val item = player.currentMediaItem ?: return
@@ -25,6 +36,30 @@ internal class NowPlayingUpdater(
 
         // Ten sam adres strumienia, więc ExoPlayer podmienia tylko metadane, bez przerwy w dźwięku.
         player.replaceMediaItem(player.currentMediaItemIndex, station.toMediaItem(item.streamIndex, newTrack))
+        coverSearch?.cancel()
+        if (newTrack != null) coverSearch = scope.launch { addCover(station, newTrack) }
+    }
+
+    /** Zmiana ustawienia działa od razu, także w powiadomieniu — nie dopiero od następnego utworu. */
+    fun onCoversEnabled(enabled: Boolean) {
+        coverSearch?.cancel()
+        val item = player.currentMediaItem ?: return
+        val station = stationLookup(item.mediaId) ?: return
+        val track = item.mediaMetadata.track ?: return
+        val hasCover = item.mediaMetadata.cover != null
+        if (enabled && !hasCover) {
+            coverSearch = scope.launch { addCover(station, track) }
+        } else if (!enabled && hasCover) {
+            player.replaceMediaItem(player.currentMediaItemIndex, station.toMediaItem(item.streamIndex, track))
+        }
+    }
+
+    private suspend fun addCover(station: Station, track: Track) {
+        val cover = coverFor(track) ?: return
+        // W międzyczasie mogła się zmienić stacja, utwór albo adres strumienia.
+        val item = player.currentMediaItem ?: return
+        if (item.mediaId != station.id || item.mediaMetadata.track != track) return
+        player.replaceMediaItem(player.currentMediaItemIndex, station.toMediaItem(item.streamIndex, track, cover))
     }
 
     /** null = brak informacji o utworze w tym pakiecie; Some(null) = stacja wyczyściła tytuł. */

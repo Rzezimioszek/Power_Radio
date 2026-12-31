@@ -1,6 +1,9 @@
 package io.github.rzezimioszek.powerradio.core.model
 
+import kotlinx.serialization.Serializable
+
 /** Aktualnie grany utwór lub audycja, odczytany z metadanych strumienia. */
+@Serializable
 data class Track(
     val title: String,
     val artist: String? = null,

@@ -60,3 +60,16 @@ Power Radio nie jest powiązane z żadnym nadawcą. Nazwy i logotypy stacji nale
 • Regionalne stacje Radia Eska w Polecanych, m.in. Kraków, Wrocław, Poznań, Lublin, Rzeszów i Szczecin
 • Wybrane kraje także w Android Auto i na Google TV
 ```
+
+**Co nowego** (wersja 1.2.0 — w przygotowaniu):
+
+```
+• Steruj radiem na telewizorze z telefonu
+• Equalizer: 10 pasm, gotowe ustawienia, także osobne dla stacji
+• Wizualizacje: słupki, fala i efekty na pełnym ekranie
+• Okładki płyt, także w Android Auto
+• Graj po połączeniu Bluetooth, np. z autem
+• Własna kolejność ulubionych i układanie A–Z
+• Losowa stacja jednym przyciskiem
+• Nowe stacje, m.in. Eska Łódź i Trójmiasto, Szczecin Extra, Red7, Manhattan, Żak i Life4Club
+```

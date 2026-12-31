@@ -14,6 +14,8 @@ import androidx.compose.material3.MaterialTheme as MobileTheme
 /** Wejście z ekranu głównego Google TV (LEANBACK_LAUNCHER): interfejs pod pilota. */
 @AndroidEntryPoint
 class TvActivity : RadioActivity() {
+    override val isTv = true
+
     @Composable
     override fun Content(state: RadioUiState) {
         // Ciemny motyw bez kolorów dynamicznych — TV nie ma tapety, a ciemne tło nie razi w pokoju.

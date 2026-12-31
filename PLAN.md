@@ -254,7 +254,44 @@ Do tego możliwość **dodania własnej stacji** z URL-em (`source = USER`).
 | ✅ **6. AOD i wyłączony ekran** | tryb AOD, pixel shifting, `DreamService`, czarny ekran TV, opcjonalnie blokada przez Accessibility | kluczowy feature |
 | 🟡 **7. Szlif** | ✅ sleep timer, ✅ polskie gatunki, ✅ podpisywanie i materiały do Sklepu Play; ⬜ budzik, motywy, widżet ekranu głównego, testy na różnych TV | wersja 1.0 |
 | ✅ **1.1** | wybór krajów w „Odkrywaj” (telefon, TV, Auto), 19 regionalnych stacji Eska | stacje zagraniczne |
-| ⬜ **1.2** | poprawki z opinii: automatyczny start ostatniej stacji po połączeniu Bluetooth, uwagi z testów w Android Auto, regionalne VOX FM, Eska Łódź i Trójmiasto (brak potwierdzonych adresów) | opinie użytkowników |
+| 🟡 **1.2** | poprawki z opinii — lista niżej | opinie użytkowników |
+
+### Wersja 1.2 — z komentarzy użytkowników
+
+| Stan | Co | Kto prosił |
+|---|---|---|
+| ✅ | Automatyczny start ostatniej stacji po połączeniu wybranego urządzenia Bluetooth (sprawdzone na Pixelu z głośnikiem Bluetooth; w aucie jeszcze nie) | Piotr Stokłosa, Tomasz Mika |
+| ✅ | Okładki utworów (iTunes Search API) w odtwarzaczu, powiadomieniu i Android Auto; wyłączane w ustawieniach albo przez „Logo stacji” w menu wizualizacji, działa od razu | Paw Man, Tomasz Mika |
+| ✅ | Własna kolejność ulubionych (przeciąganie, na TV strzałki) i układanie A–Z | Jacek Majewski |
+| ✅ | Losowa stacja z bieżącej listy | Maria Kawalec |
+| ✅ | Wyłącznik czasowy — jest od 1.0 | Maria Kawalec |
+| ✅ | Stacje: Eska Łódź, Eska Trójmiasto, Eska2 Łódź, Radio Szczecin Extra, Red7, Radio Manhattan, Studenckie Radio Żak (lista w wersji 4) | Wojciech Zawadzki, Tomasz Mika, Radio Red7.pl, Artur Pobutkiewicz i inni |
+| ✅ | Stacja: Radio Life4Club (lista w wersji 5) | wiadomość od Life4Club |
+| ✅ | Equalizer 10-pasmowy: 8 gotowych ustawień, suwaki (telefon), przedwzmocnienie z ogranicznikiem, osobne ustawienie dla stacji; na TV tylko gotowe ustawienia | użytkownik |
+| 🟡 | Wizualizacje: słupki i fala w miejscu okładki, 6 efektów na pełnym ekranie (kod gotowy; na Pixelu sprawdzone: 60–120 kl./s; zgranie z dźwiękiem przez Bluetooth OK; zostaje prawdziwy TV) | użytkownik |
+| 🟡 | Sterowanie telewizorem z telefonu (jak Spotify Connect): stacje, pauza, głośność, wyłącznik, korektor, wizualizacje, AOD i czarny ekran (sprawdzone na emulatorze: dwie kopie aplikacji na dwóch ekranach; zostaje prawdziwy telefon z prawdziwym TV) | użytkownik |
+| ⬜ | Zdjęcie wykonawcy, gdy nie ma okładki (katalog Apple go nie udostępnia — potrzebne inne źródło) | Paw Man |
+| 🟡 | Android Auto i powiadomienie: „wykonawca – utwór” pod nazwą stacji; po przerwie dłuższej niż 30 s (także rozmowa albo wyjście z auta) stacja łączy się od nowa zamiast grać ze starego bufora (sprawdzone na emulatorze; zostaje auto) | użytkownik |
+| ⬜ | Android Auto: sprawdzić w aucie otwieranie menu z karty odtwarzania i uwagi z testów | użytkownik, Bobowa_2026 |
+| ⬜ | Regionalne VOX FM | Bobowa_2026 |
+
+Adresy regionalnych Esek potwierdza strona miasta (`streamId` w źródle `https://<miasto>.eska.pl`). Eska2 Łódź (1100)
+wynika z numeracji nadawcy (1xxx = Eska2, 2xxx = Eska w tym samym mieście), bez potwierdzenia na stronie.
+
+Dźwięk do korektora i wizualizacji pochodzi z toru ExoPlayera (`SoundProcessor`), nie z systemowych `Equalizer`
+i `Visualizer`: korektor brzmi tak samo na każdym urządzeniu, a wizualizacja nie wymaga zgody na mikrofon. Efekty są
+własne (OpenGL ES 2), bez kodu i presetów z MilkDropa/projectM. Nic nie błyska całym ekranem w rytm muzyki.
+
+Sterowanie z telefonu to własny protokół w sieci domowej (`app/.../remote/`), bez Google Cast i bez serwerów. TV ogłasza się
+przez NSD (`_powerradio._tcp`, port 47357, a gdy zajęty — losowy) i przyjmuje ramki JSON po TCP. Pierwsze połączenie potwierdza
+6-cyfrowy kod z ekranu TV (ECDH P-256; 3 błędne próby blokują parowanie na minutę), kolejne — zapisany klucz (HMAC).
+Ograniczenia: polecenia nie są szyfrowane, więc ktoś w tej samej sieci może podejrzeć, co gra; aktywny podsłuch w chwili
+parowania mógłby odgadnąć kod; telefon nie włączy zamkniętej aplikacji ani wyłączonego TV (serwer działa, gdy aplikację
+widać lub gra, i 10 minut potem); wizualizacje i AOD wymagają aplikacji na ekranie TV. Połączenie zamyka się minutę po
+schowaniu aplikacji w telefonie — TV gra dalej.
+
+`targetSdk` jest obniżony z 37 do 36: przy 37 Android 17 wycisza dźwięk uruchomiony z tła, więc start po Bluetooth
+byłby niemy. Od 37 sterowanie telewizorem wymagałoby też zgody na dostęp do sieci lokalnej. Zanim Sklep Play zacznie wymagać 37, trzeba znaleźć inną drogę (np. Companion Device Manager).
 
 ---
 

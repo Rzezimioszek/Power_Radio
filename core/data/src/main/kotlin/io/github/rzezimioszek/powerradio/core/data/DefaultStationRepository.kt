@@ -73,9 +73,24 @@ class DefaultStationRepository @Inject constructor(
         return dao.get(id)?.toStation()
     }
 
+    override suspend fun remember(stations: List<Station>) {
+        ensureSeeded()
+        val missing = stations.distinctBy { it.id }.mapNotNull { station ->
+            val streams = station.streams.filter { it.url.isWebAddress() }
+            if (streams.isEmpty() || dao.get(station.id) != null) return@mapNotNull null
+            station.copy(streams = streams, logo = station.logo?.takeIf { it.isWebAddress() })
+        }
+        // Pozycja -1 = poza katalogiem, tak jak stacje, które z niego wypadły.
+        if (missing.isNotEmpty()) dao.upsert(missing.map { it.toEntity(position = -1) })
+    }
+
+    private fun String.isWebAddress() = startsWith("https://", ignoreCase = true) || startsWith("http://", ignoreCase = true)
+
     override suspend fun toggleFavorite(id: String) {
         if (dao.isFavorite(id)) dao.removeFavorite(id) else dao.addFavorite(FavoriteEntity(id, System.currentTimeMillis()))
     }
+
+    override suspend fun reorderFavorites(ids: List<String>) = dao.reorderFavorites(ids)
 
     override suspend fun onPlayed(id: String) {
         dao.addRecent(RecentEntity(id, System.currentTimeMillis()), keep = RECENTS_KEPT)

@@ -23,7 +23,7 @@ interface StationRepository {
     /** Zapisuje wybór krajów. Stacje dociąga (i usuwa zbędne) dopiero [refresh]. */
     suspend fun setCountries(codes: Collection<String>)
 
-    /** Ulubione w kolejności dodania. */
+    /** Ulubione w kolejności ustawionej przez użytkownika ([reorderFavorites]), domyślnie w kolejności dodania. */
     val favorites: Flow<List<Station>>
 
     /** Ostatnio słuchane, najnowsze pierwsze. */
@@ -36,7 +36,16 @@ interface StationRepository {
 
     suspend fun station(id: String): Station?
 
+    /**
+     * Zapamiętuje stacje przysłane z innego urządzenia, których tu brakuje. Nie trafiają na listy,
+     * dopóki nie zostaną odsłuchane lub dodane do ulubionych.
+     */
+    suspend fun remember(stations: List<Station>)
+
     suspend fun toggleFavorite(id: String)
+
+    /** Nowa kolejność ulubionych (telefon, TV i Android Auto). */
+    suspend fun reorderFavorites(ids: List<String>)
 
     /** Zapisuje odsłuch: historia, ostatnia stacja (wznawianie), licznik kliknięć Radio Browser. */
     suspend fun onPlayed(id: String)

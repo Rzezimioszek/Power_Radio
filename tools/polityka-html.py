@@ -19,7 +19,7 @@ def inline(text: str) -> str:
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"`(.+?)`", r"<code>\1</code>", text)
-    return re.sub(r"(https?://[^\s<)]+|[\w.+-]+@[\w-]+\.[\w.]+)",
+    return re.sub(r"(https?://[^\s<)]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)",
                   lambda m: f'<a href="{"" if m[1].startswith("http") else "mailto:"}{m[1]}">{m[1]}</a>', text)
 
 
