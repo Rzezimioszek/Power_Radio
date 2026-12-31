@@ -23,9 +23,9 @@ STACJE
 • Polecane — sprawdzona lista stacji ogólnopolskich i regionalnych
 • Odkrywaj — około tysiąca polskich stacji z otwartego katalogu radio-browser.info, z filtrem gatunków
 • Stacje zagraniczne — dodaj wybrane kraje, np. Niemcy, Wielką Brytanię, Norwegię czy USA
-• Ulubione i ostatnio słuchane
+• Ulubione we własnej kolejności, ostatnio słuchane i losowa stacja
 • Wyszukiwanie po nazwie, mieście i gatunku
-• „Teraz gra” — tytuł utworu lub audycji, jeśli stacja go podaje
+• „Teraz gra” — tytuł utworu lub audycji, jeśli stacja go podaje, i okładka płyty
 
 SŁUCHANIE
 • Gra przy zgaszonym ekranie i po zablokowaniu telefonu
@@ -33,6 +33,11 @@ SŁUCHANIE
 • Poprzednia/następna stacja z bieżącej listy
 • Automatyczne wznawianie po zerwaniu połączenia i zapasowe adresy strumieni
 • Wyłącznik czasowy z łagodnym wyciszeniem (15 min – 1,5 godz.)
+• Equalizer: 10 pasm i gotowe ustawienia, także osobne dla stacji
+• Start ostatniej stacji po połączeniu wybranego urządzenia Bluetooth
+
+WIZUALIZACJE
+• Słupki i fala w odtwarzaczu oraz efekty na pełnym ekranie, w rytm muzyki
 
 NOC I EKRAN
 • Tryb AOD: duży zegar i to, co gra, na czarnym tle z minimalną jasnością — także nad ekranem blokady
@@ -44,6 +49,7 @@ GOOGLE TV
 • Interfejs pod pilota: lista stacji po lewej, odtwarzacz po prawej
 • Podgląd stacji po najechaniu, OK — słuchaj, przytrzymanie OK — ulubione
 • Kanał +/− przełącza stacje, czarny ekran do słuchania bez obrazu
+• Sterowanie telewizorem z telefonu w tej samej sieci Wi-Fi: stacje, głośność, equalizer i wizualizacje
 
 ANDROID AUTO
 • Ulubione, Polecane, Ostatnie, kraje i gatunki na ekranie samochodu
@@ -61,7 +67,7 @@ Power Radio nie jest powiązane z żadnym nadawcą. Nazwy i logotypy stacji nale
 • Wybrane kraje także w Android Auto i na Google TV
 ```
 
-**Co nowego** (wersja 1.2.0 — w przygotowaniu):
+**Co nowego** (wersja 1.2.0, maks. 500 znaków):
 
 ```
 • Steruj radiem na telewizorze z telefonu

@@ -51,6 +51,12 @@ W samochodzie bez publikacji: Android Auto → ustawienia → 10× „Wersja” 
 ekranie; ostatnie 30 s wycisza, potem pauza. Ręczna pauza odwołuje wyłącznik. W powiadomieniu i w aucie
 przycisk wyłącznika przełącza kolejne warianty (15 → 30 → 45 → 60 → 90 → wyłączony).
 
+## Sterowanie telewizorem z telefonu
+
+Ikona telewizora w telefonie pokazuje urządzenia z otwartą aplikacją w tej samej sieci Wi-Fi. Pierwsze połączenie potwierdza
+kod z ekranu TV. Własny protokół w sieci lokalnej (`app/.../remote/`), bez Google Cast i serwerów;
+szczegóły i ograniczenia w [PLAN.md](PLAN.md).
+
 ## Budowanie
 
 ```bash

@@ -1,6 +1,6 @@
 # Publikacja w Sklepie Google Play — krok po kroku
 
-Power Radio **1.1.0** (versionCode 101), identyfikator **`io.github.rzezimioszek.power_radio`**
+Power Radio **1.2.0** (versionCode 102), identyfikator **`io.github.rzezimioszek.power_radio`**
 (nie można go zmienić po pierwszej publikacji).
 
 ## Co jest gotowe
@@ -71,7 +71,7 @@ i `keystore.properties`. **Zrób kopię** pliku klucza na nośnik zewnętrzny i 
 ```
 
 Uruchamia testy i lint, buduje `app-release.aab`, sprawdza podpis i odkłada kopię
-`release/PowerRadio-1.1.0-101.aab`. Ten plik przesyłasz do Konsoli.
+`release/PowerRadio-1.2.0-102.aab`. Ten plik przesyłasz do Konsoli.
 
 Polecane przed wysłaniem (sprawdza drzewo Android Auto i wyłącznik czasowy na emulatorze):
 
@@ -122,7 +122,7 @@ Ustawienia → **Ustawienia zaawansowane → Formaty**:
 ## Krok 9. Testy i produkcja
 
 1. **Testowanie → Testy wewnętrzne** → lista testerów (Twój Gmail) → **Utwórz wersję** →
-   zaakceptuj **Podpisywanie aplikacji przez Google Play** → prześlij `release/PowerRadio-1.1.0-101.aab` →
+   zaakceptuj **Podpisywanie aplikacji przez Google Play** → prześlij `release/PowerRadio-1.2.0-102.aab` →
    „Co nowego” z [opis-w-sklepie.md](opis-w-sklepie.md) → Zapisz → Sprawdź → **Wdróż**.
    Zainstaluj ze sklepu przez link dla testerów (telefon i Chromecast) — to pierwsza wersja podpisana przez Google.
 2. Przejrzyj **Raport przed opublikowaniem** (zwykle po godzinie).

@@ -254,7 +254,7 @@ Do tego możliwość **dodania własnej stacji** z URL-em (`source = USER`).
 | ✅ **6. AOD i wyłączony ekran** | tryb AOD, pixel shifting, `DreamService`, czarny ekran TV, opcjonalnie blokada przez Accessibility | kluczowy feature |
 | 🟡 **7. Szlif** | ✅ sleep timer, ✅ polskie gatunki, ✅ podpisywanie i materiały do Sklepu Play; ⬜ budzik, motywy, widżet ekranu głównego, testy na różnych TV | wersja 1.0 |
 | ✅ **1.1** | wybór krajów w „Odkrywaj” (telefon, TV, Auto), 19 regionalnych stacji Eska | stacje zagraniczne |
-| 🟡 **1.2** | poprawki z opinii — lista niżej | opinie użytkowników |
+| ✅ **1.2** | poprawki z opinii — lista niżej | opinie użytkowników |
 
 ### Wersja 1.2 — z komentarzy użytkowników
 
@@ -268,10 +268,10 @@ Do tego możliwość **dodania własnej stacji** z URL-em (`source = USER`).
 | ✅ | Stacje: Eska Łódź, Eska Trójmiasto, Eska2 Łódź, Radio Szczecin Extra, Red7, Radio Manhattan, Studenckie Radio Żak (lista w wersji 4) | Wojciech Zawadzki, Tomasz Mika, Radio Red7.pl, Artur Pobutkiewicz i inni |
 | ✅ | Stacja: Radio Life4Club (lista w wersji 5) | wiadomość od Life4Club |
 | ✅ | Equalizer 10-pasmowy: 8 gotowych ustawień, suwaki (telefon), przedwzmocnienie z ogranicznikiem, osobne ustawienie dla stacji; na TV tylko gotowe ustawienia | użytkownik |
-| 🟡 | Wizualizacje: słupki i fala w miejscu okładki, 6 efektów na pełnym ekranie (kod gotowy; na Pixelu sprawdzone: 60–120 kl./s; zgranie z dźwiękiem przez Bluetooth OK; zostaje prawdziwy TV) | użytkownik |
-| 🟡 | Sterowanie telewizorem z telefonu (jak Spotify Connect): stacje, pauza, głośność, wyłącznik, korektor, wizualizacje, AOD i czarny ekran (sprawdzone na emulatorze: dwie kopie aplikacji na dwóch ekranach; zostaje prawdziwy telefon z prawdziwym TV) | użytkownik |
+| ✅ | Wizualizacje: słupki i fala w miejscu okładki, 6 efektów na pełnym ekranie (kod gotowy; na Pixelu sprawdzone: 60–120 kl./s; zgranie z dźwiękiem przez Bluetooth OK; na Chromecaście HD sprawdził użytkownik) | użytkownik |
+| ✅ | Sterowanie telewizorem z telefonu (jak Spotify Connect): stacje, pauza, głośność, wyłącznik, korektor, wizualizacje, AOD i czarny ekran (sprawdzone na emulatorze: dwie kopie aplikacji na dwóch ekranach; na Pixelu z Chromecastem HD sprawdził użytkownik 31.12.2026) | użytkownik |
 | ⬜ | Zdjęcie wykonawcy, gdy nie ma okładki (katalog Apple go nie udostępnia — potrzebne inne źródło) | Paw Man |
-| 🟡 | Android Auto i powiadomienie: „wykonawca – utwór” pod nazwą stacji; po przerwie dłuższej niż 30 s (także rozmowa albo wyjście z auta) stacja łączy się od nowa zamiast grać ze starego bufora (sprawdzone na emulatorze; zostaje auto) | użytkownik |
+| ✅ | Android Auto i powiadomienie: „wykonawca – utwór” pod nazwą stacji; po przerwie dłuższej niż 30 s (także rozmowa albo wyjście z auta) stacja łączy się od nowa zamiast grać ze starego bufora (sprawdzone na emulatorze i przez użytkownika) | użytkownik |
 | ⬜ | Android Auto: sprawdzić w aucie otwieranie menu z karty odtwarzania i uwagi z testów | użytkownik, Bobowa_2026 |
 | ⬜ | Regionalne VOX FM | Bobowa_2026 |
 
